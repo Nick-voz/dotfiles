@@ -4,44 +4,27 @@
         {
             "complex_modifications": {
                 "rules": [
-                {
-                    "description": "Screenshots: Ctrl+S whole, Ctrl+Shift+S selection (Linux Super+S parity)",
-                    "manipulators": [
-                        {
-                            "from": {
-                                "key_code": "s",
-                                "modifiers": {
-                                    "mandatory": [
-                                        "control",
-                                        "shift"
-                                    ]
-                                }
+                    {
+                        "description": "Screenshots: Ctrl+S whole, Ctrl+Shift+S selection (Linux Super+S parity)",
+                        "manipulators": [
+                            {
+                                "from": {
+                                    "key_code": "s",
+                                    "modifiers": { "mandatory": ["control", "shift"] }
+                                },
+                                "to": [{ "shell_command": "$HOME/.local/bin/screenshot -s" }],
+                                "type": "basic"
                             },
-                            "to": [
-                                {
-                                    "shell_command": "$HOME/.local/bin/screenshot -s"
-                                }
-                            ],
-                            "type": "basic"
-                        },
-                        {
-                            "from": {
-                                "key_code": "s",
-                                "modifiers": {
-                                    "mandatory": [
-                                        "control"
-                                    ]
-                                }
-                            },
-                            "to": [
-                                {
-                                    "shell_command": "$HOME/.local/bin/screenshot"
-                                }
-                            ],
-                            "type": "basic"
-                        }
-                    ]
-                },
+                            {
+                                "from": {
+                                    "key_code": "s",
+                                    "modifiers": { "mandatory": ["control"] }
+                                },
+                                "to": [{ "shell_command": "$HOME/.local/bin/screenshot" }],
+                                "type": "basic"
+                            }
+                        ]
+                    },
                     {
                         "description": "Control + Shift + Option + Command + 0 -> switch to English layout",
                         "manipulators": [
