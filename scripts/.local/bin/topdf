@@ -26,7 +26,14 @@ else
     output=$input.pdf
 fi
 
-log=${_TOPDF_LOG:-$(mktemp /tmp/topdf.XXXXXX.log)}
+if [ -z "${_TOPDF_LOG:-}" ]; then
+    # BSD mktemp only honors trailing Xs; rename afterwards to keep the .log name.
+    tmp=$(mktemp /tmp/topdf.XXXXXX)
+    log=$tmp.log
+    mv -- "$tmp" "$log"
+else
+    log=$_TOPDF_LOG
+fi
 
 pandoc_args=("$input" -o "$output"
              --from markdown --template eisvogel
@@ -76,5 +83,5 @@ if [ "$foreground" = 1 ]; then
 fi
 
 self=$(readlink -f -- "$(command -v -- "$0")" 2>/dev/null || echo "$0")
-_TOPDF_WORKER=1 _TOPDF_LOG="$log" setsid -f -- "$self" "$input" "$@" \
-    </dev/null >/dev/null 2>&1
+_TOPDF_WORKER=1 _TOPDF_LOG="$log" nohup "$self" "$input" "$@" \
+    </dev/null >/dev/null 2>&1 &

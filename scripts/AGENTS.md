@@ -17,11 +17,16 @@ into a symlink into the repo — same trap as `systemd/AGENTS.md`).
   capture UI itself, so an added chime just double-dings). `-i` cancel
   (Esc) exits 0 silently.
 - Default mode detaches: the script re-executes itself under
-  `setsid -f` (`_TOPDF_WORKER=1`), so the conversion outlives the
+  `nohup &` (`_TOPDF_WORKER=1`), so the conversion outlives the
   terminal; launch itself is silent, progress/result arrive as
-  notify-send notifications (awesome). pandoc output goes to a
-  `mktemp` log; the error popup names it (latest: `ls -t
+  notify-send notifications (awesome); the mac has no notify-send,
+  so there detached runs are silent by design. pandoc output goes to
+  a `mktemp` log; the error popup names it (latest: `ls -t
   /tmp/topdf.*.log | head -1`).
+- topdf is deliberately GNU/BSD-neutral, no OS branches: mktemp
+  template ends in `X` (BSD ignores mid-template ones) and is then
+  renamed to `.log`; `nohup &` instead of `setsid -f` (absent on
+  the mac).
 - `-F`: synchronous, no notifications, pandoc's exit code propagates
   — the scripting interface.
 - Bare `key=value` args become `-M` metadata (`--` switches to raw

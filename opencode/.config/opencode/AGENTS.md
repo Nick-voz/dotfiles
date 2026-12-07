@@ -25,8 +25,9 @@ Project `AGENTS.md` rules override this section; explicit project bans
 - md→PDF: `topdf FILE.md [key=value ...] [-- raw-pandoc-args]`
   (`~/.local/bin/topdf`) — pandoc + eisvogel + xelatex; bare `key=value`
   become pandoc metadata; author defaults to `Возисов Н.С.`, date to
-  today dd.mm.yyyy. Runs detached with notify-send progress; `-F`
-  converts in foreground — prefer `topdf -F <file.md>`.
+  today dd.mm.yyyy. Runs detached: returns at once, PDF lands when
+  pandoc finishes; `-F` converts in foreground — prefer
+  `topdf -F <file.md>`.
 - Cyrillic `~~strikeout~~` silently disappears under xelatex (soul
   limitation) — fix: `topdf -F FILE.md strikeout=true --
   --pdf-engine=lualatex` (eisvogel then loads lua-ul). Emoji are tofu
