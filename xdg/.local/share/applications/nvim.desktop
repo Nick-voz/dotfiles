@@ -1,0 +1,17 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+# Shadows the packaged nvim.desktop (Terminal=true, relies on the caller's
+# terminal) with an explicit new-kitty-window launcher, so text defaults
+# in mimeapps.list open in a real terminal under any DE/WM.
+Name=Neovim
+GenericName=Text Editor
+Comment=Edit text files in a new kitty window
+TryExec=kitty
+Exec=kitty nvim -- %F
+Icon=nvim
+Terminal=false
+Categories=Utility;TextEditor;Development;
+StartupNotify=false
+Keywords=Text;editor;vim;
+MimeType=text/plain;text/markdown;text/css;text/javascript;application/javascript;application/json;application/typescript;application/yaml;application/toml;application/xml;text/xml;text/x-lua;text/rust;text/x-rustsrc;text/x-c;text/x-c++;text/x-shellscript;application/x-shellscript;text/x-makefile;text/x-python;
