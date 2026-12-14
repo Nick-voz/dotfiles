@@ -5,3 +5,5 @@
 karabiner/.config/karabiner/automatic_backups/
 # fontconfig cache dirs written into the repo when some tool runs from here
 fontconfig/
+# read-pdfs skill venv (machine-local deps, recreated from requirements.txt)
+opencode/.config/opencode/skills/read-pdfs/.venv/

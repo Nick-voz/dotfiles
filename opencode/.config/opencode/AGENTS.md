@@ -41,8 +41,10 @@ Project `AGENTS.md` rules override this section; explicit project bans
 - PDFs: poppler-utils — `pdfinfo` page counts, `pdftotext [-layout]`,
   `pdfimages`, `pdftoppm` page→PNG, `pdfseparate`/`pdfunite`; `qpdf`
   for structural edits, `gs` for compression. Scans without a text
-  layer give empty `pdftotext`; tesseract 5.5 lacks Russian data —
-  OCR needs `rus.traineddata` first. Two-column ФИПИ PDFs: physical
+  layer give empty `pdftotext`; tesseract 5.5 now has `eng` and `rus`
+  traineddata (tesseract-data-eng/rus) for OCR. To read a PDF as an
+  agent without burning context, use the `read-pdfs` skill (md
+  workspace + per-page PNG render). Two-column ФИПИ PDFs: physical
   pages are twice the printed ones.
 - Code screenshots: `silicon` 0.5.2, house style:
 

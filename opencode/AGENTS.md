@@ -27,6 +27,24 @@
 - `skills/beamer/` — vendored Beamer LaTeX slide skill from
   <https://github.com/Noi1r/beamer-skill> (the `beamer/` dir). OpenCode
   auto-discovers skills at `~/.config/opencode/skills/<id>/SKILL.md`.
+- `skills/humanizer/` — vendored anti-AI-writing skill from
+  <https://github.com/jooray/humanizer> (54 patterns, voice calibration,
+  Slovak/Czech section; SKILL.md at repo root, plus the
+  `scripts/forensic_residue.py` tool for mechanical residue cleanup
+  on drafts).
+- `skills/read-pdfs/` — vendored token-efficient PDF reader from
+  <https://github.com/brainqub3/read-pdfs> (the `skills/read-pdfs/`
+  dir): converts a PDF once to a Markdown workspace, figures become
+  `[[fig:pN:M]]` placeholders, `render_page.py` PNGs only the needed
+  page. Deps live in the skill's `.venv/` (untracked, gitignored);
+  SKILL.md and its references were locally patched to call scripts via
+  `<skill-dir>/.venv/bin/python`, and `pdf_to_markdown.py` gained a
+  `_ocr_lang_available()` guard — pymupdf4llm defaults to `use_ocr=True`
+  and hard-fails the whole structured pass when tesseract lacks
+  `eng.traineddata` (the box initially shipped only afr/osd; eng+rus
+  installed since via tesseract-data-eng/rus). Re-vendoring loses
+  both patches; reapply them (and `python3 -m venv .venv &&
+  .venv/bin/pip install -r requirements.txt`).
 
 ## cli.json — TUI settings, tracked but never stowed
 
@@ -52,7 +70,9 @@
 - `service.json`; auth, session db and logs live under
   `~/.local/share/opencode/`.
 
-## Updating the beamer skill
+## Updating vendored skills
+
+Beamer:
 
 ```sh
 git clone --depth 1 https://github.com/Noi1r/beamer-skill /tmp/beamer-skill
@@ -60,4 +80,27 @@ rm -rf opencode/.config/opencode/skills/beamer
 cp -r /tmp/beamer-skill/beamer opencode/.config/opencode/skills/
 rm -rf /tmp/beamer-skill
 stow -R opencode
+```
+
+Humanizer — SKILL.md sits at the repo root (not in a `skills/` subdir):
+
+```sh
+git clone --depth 1 https://github.com/jooray/humanizer /tmp/humanizer
+rm -rf opencode/.config/opencode/skills/humanizer
+mkdir -p opencode/.config/opencode/skills/humanizer
+cp -r /tmp/humanizer/. opencode/.config/opencode/skills/humanizer/
+rm -rf opencode/.config/opencode/skills/humanizer/.git* /tmp/humanizer
+stow -R opencode
+```
+
+Read-pdfs — re-vendoring wipes `.venv/` and the local patches (see above):
+
+```sh
+git clone --depth 1 https://github.com/brainqub3/read-pdfs /tmp/read-pdfs
+rm -rf opencode/.config/opencode/skills/read-pdfs
+cp -r /tmp/read-pdfs/skills/read-pdfs opencode/.config/opencode/skills/
+rm -rf /tmp/read-pdfs
+cd opencode/.config/opencode/skills/read-pdfs
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+cd ~/dotfiles && stow -R opencode
 ```
