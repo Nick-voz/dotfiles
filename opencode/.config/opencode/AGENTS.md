@@ -1,11 +1,26 @@
 # Global instructions
 
+## Model tiers (set in global opencode.json)
+
+- Main work: `build` and `general` on the main model
+  (`opencode-go/minimax-m4`); a child with no configured model
+  inherits the parent's.
+- Heavy planning: `planner` subagent on the strong model
+  (`opencode-go/gemini-4-argon#high`), read-only.
+- Throwaway lookups: `explore` subagent on the weak model
+  (`opencode-go/muse-ember-1.1`).
+
 ## Subagent delegation
 
 - When a task splits into 2+ independent pieces (separate modules,
   per-file review, unrelated research questions), launch `subagent`
   calls with `background: true` — one per piece — and combine results.
   Prefer this over sequential grep/read wandering across areas.
+- Complex or ambiguous multi-file task: launch `planner` first with
+  the full goal and paths; then execute its plan yourself or split it
+  across `general` children. Skip planning for small obvious edits.
+- Cheap read-only digging (where is X, what files match Y) goes to
+  `explore`, not to your own main-model context.
 - Delegate only what does not depend on your current context. A child
   starts empty: its prompt must be self-contained — goal, exact paths,
   relevant conventions, expected output shape.

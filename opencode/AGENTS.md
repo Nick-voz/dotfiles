@@ -2,10 +2,19 @@
 
 `stow opencode` links into `~/.config/opencode/`:
 
-- `opencode.json` — server config: permission rules (git status/diff/log,
-  ls/pwd are `allow`; git push/commit/add are `ask`) and the
+- `opencode.json` — server config: default model and agent model tiers
+  (root default MiniMax M4; `plan` and the `planner` subagent
+  Gemini 4 Argon `#high`; `explore` the cheap Muse Ember);
+  permission rules (V2 `permissions` list; shell patterns end in ` *`
+  so they match the bare command too; git status/diff/log, ls/pwd are
+  `allow`; git push/commit/add are `ask`; the base policy already
+  allows everything else) and the
   `firefox-devtools` MCP server (`npx -y @mozilla/firefox-devtools-mcp@latest`
   with `--auto-profile`).
+  Subagent models apply strictly; a primary agent's `model` is only a
+  preference — switching agent in a live session keeps its model
+  (docs/agents), so the `planner` subagent is the enforced planning
+  path.
 - Firefox MCP `--firefox-arg=--class --firefox-arg=firefox-mcp`: WM_CLASS
   of the MCP window becomes `firefox-mcp`, which is how awesome keeps
   its title changes out of the firefox focus grab (`awesome/AGENTS.md`).
@@ -16,7 +25,8 @@
   `~/.firefox-devtools-mcp/` — log in once per site (e.g. Moodle);
   cookies and saved logins survive restarts. It is isolated from the
   everyday profile by design; passwords are never readable by the agent.
-- `AGENTS.md` — global instructions: subagent-delegation rules and the
+- `AGENTS.md` — global instructions: model tiers, subagent-delegation
+  rules and the
   verified tool inventory (topdf/pandoc+eisvogel, poppler/qpdf/gs,
   silicon, ImageMagick/GIMP/dot, LibreOffice headless, archive and
   terminal utils) — inlined, not referenced, so sessions need no

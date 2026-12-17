@@ -1,5 +1,22 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "model": "opencode-go/minimax-m4",
+  "agents": {
+    "plan": {
+      "model": "opencode-go/gemini-4-argon#high"
+    },
+    "explore": {
+      "model": "opencode-go/muse-ember-1.1"
+    },
+    "planner": {
+      "description": "Plans complex or ambiguous work on a strong model. Read-only: produces a step-by-step plan, never edits.",
+      "mode": "subagent",
+      "model": "opencode-go/gemini-4-argon#high",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
+    }
+  },
   "mcp": {
     "firefox-devtools": {
       "type": "local",
@@ -10,16 +27,14 @@
       "enabled": true
     }
   },
-  "permission": {
-    "bash": {
-      "git push": "ask",
-      "git status": "allow",
-      "git diff": "allow",
-      "git log": "allow",
-      "git commit": "ask",
-      "git add": "ask",
-      "ls": "allow",
-      "pwd": "allow"
-    }
-  }
+  "permissions": [
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "ls *", "effect": "allow" },
+    { "action": "shell", "resource": "pwd *", "effect": "allow" },
+    { "action": "shell", "resource": "git add *", "effect": "ask" },
+    { "action": "shell", "resource": "git commit *", "effect": "ask" },
+    { "action": "shell", "resource": "git push *", "effect": "ask" }
+  ]
 }
