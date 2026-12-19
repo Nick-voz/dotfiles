@@ -62,6 +62,21 @@ Keep the established structure when editing any `AGENTS.md` here:
 - **Apply changes** by re-running `stow <package>` (or symlinking
   manually); preview with `git diff`.
 
+## Open watch items
+
+- **Xorg ABI pin (2026-12-19, unresolved)**: `IgnorePkg` in
+  `/etc/pacman.conf` holds `xorg-server`, `xorg-server-common`,
+  `xf86-input-libinput`, `xorg-xwayland` at the ABI 25.2 set. The GTX 970
+  (GM204) runs `nvidia-580xx` 580.196.11, whose X driver rejects
+  xorg-server 26.1's ABI 28.0 — X dies at `AddScreen/ScreenInit failed`
+  and SDDM reports "Failed to read display number from pipe". 580 is the
+  last branch that supports Maxwell, so this is a holding pattern only.
+  - Revisit when `nvidia-580xx-utils` ships ABI 28 support: drop the pin,
+    update, then `grep -E "ABI|Fatal" /var/log/Xorg.0.log`.
+  - Recovery: `~/fix`; the working packages are kept in `~/xorg-backup/`.
+  - Never run `pacdiff` against `/etc/pacman.conf.pacnew` — it carries
+    neither the pin nor the CachyOS repo blocks.
+
 ## Development
 
 Nothing to build, test, lint, or format. Unit enablement, `disable`
