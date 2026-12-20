@@ -36,9 +36,11 @@ into a symlink into the repo — same trap as `systemd/AGENTS.md`).
   skipped for any key the file already sets itself: top-level YAML
   front matter keys and a leading `% title / % author / % date` block
   (awk scan; keys are emitted only once the YAML block is closed — an
-  unterminated `---` is body text to pandoc). Raw
-  `-M/--metadata author=|date=` after `--` suppresses the default too;
-  `--metadata-file` is not inspected.
+  unterminated `---` is body text to pandoc). Blank lines and a UTF-8
+  BOM may precede the YAML block, and a BOM the `%` block, exactly as
+  pandoc allows; the scan runs under `LC_ALL=C` so the byte-wise BOM
+  test holds. Raw `-M/--metadata author=|date=` after `--` suppresses
+  the default too; `--metadata-file` is not inspected.
 - PATH: plain `set -gx` in `fish/config.fish` on both Linux and the mac
   (deliberately not `fish_add_path` — see `fish/AGENTS.md`); for the
   Linux GUI session `~/.profile` (package `xdg`) prepends it too. On
