@@ -5,7 +5,9 @@ set -euo pipefail
 usage() {
     echo "usage: topdf [-F] FILE.md [key=value ...] [-- raw-pandoc-args ...]"
     echo "  bare key=value args become -M metadata; author defaults to Возисов Н.С."
-    echo "  and date to today as dd.mm.yyyy; explicit values win"
+    echo "  and date to today as dd.mm.yyyy, but only for keys the file itself"
+    echo "  does not already set (YAML front matter, % title block); explicit"
+    echo "  values win"
     echo "  -F  foreground: convert synchronously, no notifications, pandoc's exit code"
 }
 
@@ -38,9 +40,66 @@ fi
 pandoc_args=("$input" -o "$output"
              --from markdown --template eisvogel
              --syntax-highlighting tango --pdf-engine=xelatex)
-has_author=0 has_date=0 pass=0
+
+# Metadata the input sets itself: top-level YAML front matter keys and a
+# pandoc "% title / % author / % date" block. Pandoc's -M overrides both,
+# so a default must not be added for a key the document already defines.
+# Keys are buffered and printed only once the YAML block is closed — an
+# unterminated "---" is plain body text to pandoc, not metadata.
+file_meta_keys() {
+    awk '
+        NR == 1 {
+            if ($0 ~ /^---[ \t]*$/) { state = "yaml"; n = 0; next }
+            if ($0 ~ /^%/)         { state = "title"; pct = 1; print "title"; next }
+            exit
+        }
+        state == "yaml" {
+            if ($0 ~ /^(---|\.\.\.)[ \t]*$/) {
+                for (i = 1; i <= n; i++) print keys[i]
+                exit
+            }
+            if ($0 ~ /^[^ \t#][^:]*:/) {
+                key = $0
+                sub(/:.*$/, "", key)
+                gsub(/[ \t"'"'"']/, "", key)
+                keys[++n] = key
+            }
+            next
+        }
+        state == "title" {
+            if ($0 !~ /^%/) exit
+            if (++pct == 2) print "author"
+            if (pct == 3) { print "date"; exit }
+            next
+        }
+    ' "$input" 2>/dev/null || true
+}
+
+meta_keys=$(file_meta_keys)
+file_has_meta() { printf '%s\n' "$meta_keys" | grep -qxF -- "$1"; }
+
+has_author=0 has_date=0 pass=0 pending_meta=0
 for arg in "$@"; do
     if [ "$pass" = 1 ]; then
+        # Raw pandoc args: -M/--metadata may still set author/date, and the
+        # default appended below would win over it.
+        if [ "$pending_meta" = 1 ]; then
+            pending_meta=0
+            case $arg in
+                author=*) has_author=1 ;;
+                date=*)   has_date=1 ;;
+            esac
+        fi
+        case $arg in
+            -M|--metadata) pending_meta=1 ;;
+            -M*|--metadata=*)
+                meta_arg=${arg#-M}; meta_arg=${meta_arg#--metadata=}
+                case $meta_arg in
+                    author=*) has_author=1 ;;
+                    date=*)   has_date=1 ;;
+                esac
+                ;;
+        esac
         pandoc_args+=("$arg")
         continue
     fi
@@ -52,8 +111,8 @@ for arg in "$@"; do
         *)         pandoc_args+=("$arg") ;;
     esac
 done
-(( has_author )) || pandoc_args+=(-M 'author=Возисов Н.С.')
-(( has_date )) || pandoc_args+=(-M "date=$(date +%d.%m.%Y)")
+(( has_author )) || file_has_meta author || pandoc_args+=(-M 'author=Возисов Н.С.')
+(( has_date ))   || file_has_meta date   || pandoc_args+=(-M "date=$(date +%d.%m.%Y)")
 
 notify() {
     [ "$foreground" = 0 ] || return 0
