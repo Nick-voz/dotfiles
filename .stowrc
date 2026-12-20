@@ -1,3 +1,4 @@
 --ignore=^AGENTS\.md$
+--ignore=^BUG-.*\.md$
 --ignore=cli\.json$
 --ignore=^\.DS_Store$
