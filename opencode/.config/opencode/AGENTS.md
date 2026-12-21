@@ -3,10 +3,10 @@
 ## Model tiers (set in global opencode.json)
 
 - Main work: `build` and `general` on the main model
-  (`opencode-go/minimax-m4`); a child with no configured model
+  (`opencode-go/deepseek-v4.1-flash`); a child with no configured model
   inherits the parent's.
-- Heavy planning: `planner` subagent on the strong model
-  (`opencode-go/gemini-4-argon#high`), read-only.
+- Heavy planning: `plan` and the `planner` subagent on
+  (`opencode-go/deepseek-v4-pro`), read-only.
 - Throwaway lookups: `explore` subagent on the weak model
   (`opencode-go/muse-ember-1.1`).
 

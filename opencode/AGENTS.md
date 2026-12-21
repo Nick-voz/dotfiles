@@ -3,8 +3,8 @@
 `stow opencode` links into `~/.config/opencode/`:
 
 - `opencode.json` — server config: default model and agent model tiers
-  (root default MiniMax M4; `plan` and the `planner` subagent
-  Gemini 4 Argon `#high`; `explore` the cheap Muse Ember);
+  (root default DeepSeek V4.1 Flash; `plan` and the `planner` subagent
+  DeepSeek V4 Pro; `explore` the cheap Muse Ember);
   permission rules (V2 `permissions` list; shell patterns end in ` *`
   so they match the bare command too; git status/diff/log, ls/pwd are
   `allow`; git push/commit/add are `ask`; the base policy already
