@@ -70,6 +70,13 @@
   installed since via tesseract-data-eng/rus). Re-vendoring loses
   both patches; reapply them (and `python3 -m venv .venv &&
   .venv/bin/pip install -r requirements.txt`).
+- `skills/groundcheck/` — vendored evidence-grounded claim-verification
+  skill from <https://github.com/zhjai/groundcheck> (v0.1.2, MIT):
+  extracts atomic claims, grounds each in dated evidence (tests, docs,
+  source, web, RAG), emits a Claim Ledger with verdicts and actions
+  `keep/revise/retract/send_back`. Repo `interop/` is copied inside the
+  skill dir and the two `../../interop/` links in `SKILL.md` are
+  patched to `interop/`; re-vendoring loses that patch.
 
 ## cli.json — TUI settings, tracked but never stowed
 
@@ -140,5 +147,23 @@ cp -r /tmp/read-pdfs/skills/read-pdfs opencode/.config/opencode/skills/
 rm -rf /tmp/read-pdfs
 cd opencode/.config/opencode/skills/read-pdfs
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+cd ~/dotfiles && stow -R opencode
+```
+
+Groundcheck — the repo keeps `SKILL.md` under `skills/groundcheck/`
+and the Claim Ledger schema under root `interop/`; the local copy moves
+`interop/` into the skill dir and patches the two relative links in
+`SKILL.md`:
+
+```sh
+git clone --depth 1 https://github.com/zhjai/groundcheck /tmp/groundcheck
+rm -rf opencode/.config/opencode/skills/groundcheck
+mkdir -p opencode/.config/opencode/skills/groundcheck
+cp -r /tmp/groundcheck/skills/groundcheck/SKILL.md \
+  /tmp/groundcheck/interop /tmp/groundcheck/LICENSE \
+  opencode/.config/opencode/skills/groundcheck/
+rm -rf /tmp/groundcheck
+sed -i 's|(\.\./\.\./interop/claim-ledger\.md)|(interop/claim-ledger.md)|g' \
+  opencode/.config/opencode/skills/groundcheck/SKILL.md
 cd ~/dotfiles && stow -R opencode
 ```
