@@ -9,10 +9,10 @@ keymap:
       Ctrl-Left: Home
       Ctrl-Right: End
 
-  - name: Universal navigation — gtk-style cursor keys (all apps except kitty, tv/menu)
+  - name: Universal navigation — gtk-style cursor keys (except kitty, tv/menu, GIMP)
     exact_match: true
     application:
-      not: [/kitty/, tv.tv, menu.menu, input.input]
+      not: [/kitty/, tv.tv, menu.menu, input.input, gimp.Gimp]
     remap:
       Shift-Alt-Left: Ctrl-Shift-Left
       Shift-Alt-Right: Ctrl-Shift-Right
@@ -34,10 +34,10 @@ keymap:
       Alt-Delete: Ctrl-Delete
       Ctrl-BackSpace: [Shift-Home, BackSpace]
 
-  - name: Win+C/V/X/Z → Ctrl+C/V/X/Z (all apps except kitty)
+  - name: Win+C/V/X/Z → Ctrl+C/V/X/Z (except kitty, GIMP)
     exact_match: true
     application:
-      not: [/kitty/, input.input]
+      not: [/kitty/, input.input, gimp.Gimp]
     remap:
       Super-c: Ctrl-c
       Super-v: Ctrl-v
@@ -46,10 +46,10 @@ keymap:
       Super-a: Ctrl-a
       Super-Shift-z: Ctrl-Shift-z
 
-  - name: Disable Ctrl+C/V/X/Z copy-paste/cut/undo (all apps except kitty)
+  - name: Disable Ctrl+C/V/X/Z copy-paste/cut/undo (except kitty, tv/menu, GIMP)
     exact_match: true
     application:
-      not: [/kitty/, tv.tv, menu.menu, input.input]
+      not: [/kitty/, tv.tv, menu.menu, input.input, gimp.Gimp]
     remap:
       Ctrl-c: []
       Ctrl-v: []

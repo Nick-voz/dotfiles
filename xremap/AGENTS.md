@@ -19,6 +19,14 @@ the `not` list of every GUI rule and left out of the TV ops `only`, so it
 behaves as a bare terminal (kitty.conf `send_text` maps + readline). That
 is why raw-text prompts run there, not in the menu window (`tv/AGENTS.md`).
 
+## GIMP exception
+
+GIMP (`gimp.Gimp` in `xremap --list-windows`) is in the `not` list of
+every GUI rule — universal navigation, Win→Ctrl and the Ctrl+C/V/X/Z/A
+disable map. Its native shortcuts work unchanged (Ctrl+Z undo,
+Ctrl+Shift+Z redo, Ctrl+C/V/X/A, Ctrl+arrows); do not remove it from the
+disable map or undo/copy silently die.
+
 ## Universal navigation
 
 The "Universal navigation" keymap is the global cursor scheme:
