@@ -8,9 +8,12 @@
   permission rules (V2 `permissions` list; shell patterns end in ` *`
   so they match the bare command too; git status/diff/log, ls/pwd are
   `allow`; git push/commit/add are `ask`; the base policy already
-  allows everything else) and the
+  allows everything else), the
   `firefox-devtools` MCP server (`npx -y @mozilla/firefox-devtools-mcp@latest`
-  with `--auto-profile`).
+  with `--auto-profile`) and the `nelson` remote MCP server at
+  `http://localhost:8766/mcp` — the nelson-mcp LibreOffice extension,
+  installed outside dotfiles via `unopkg add` from the release `.oxt`;
+  it serves only while LibreOffice is open.
   Subagent models apply strictly; a primary agent's `model` is only a
   preference — switching agent in a live session keeps its model
   (docs/agents), so the `planner` subagent is the enforced planning

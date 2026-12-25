@@ -25,6 +25,11 @@
         "--firefox-arg=--class", "--firefox-arg=firefox-mcp"
       ],
       "enabled": true
+    },
+    "nelson": {
+      "type": "remote",
+      "url": "http://localhost:8766/mcp",
+      "enabled": true
     }
   },
   "permissions": [
