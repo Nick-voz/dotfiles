@@ -30,6 +30,11 @@
       "type": "remote",
       "url": "http://localhost:8766/mcp",
       "enabled": true
+    },
+    "gimp-mcp": {
+      "type": "local",
+      "command": ["gimp-mcp", "serve"],
+      "enabled": true
     }
   },
   "permissions": [

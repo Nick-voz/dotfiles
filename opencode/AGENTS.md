@@ -13,7 +13,11 @@
   with `--auto-profile`) and the `nelson` remote MCP server at
   `http://localhost:8766/mcp` — the nelson-mcp LibreOffice extension,
   installed outside dotfiles via `unopkg add` from the release `.oxt`;
-  it serves only while LibreOffice is open.
+  it serves only while LibreOffice is open; and the `gimp-mcp` MCP server
+  (`gimp-mcp serve`), installed outside dotfiles via
+  `uv tool install gimp-mcp`; its GIMP 3.2 bridge plug-in lives in
+  `~/.config/GIMP/3.2/plug-ins/gimp-mcp-bridge` (`gimp-mcp setup
+  --clients none`), and GIMP must be restarted after a plug-in update.
   Subagent models apply strictly; a primary agent's `model` is only a
   preference — switching agent in a live session keeps its model
   (docs/agents), so the `planner` subagent is the enforced planning
