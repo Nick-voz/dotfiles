@@ -40,6 +40,15 @@ Keep the established structure when editing any `AGENTS.md` here:
 - Cross-package topics: give each side a short summary at home and
   cross-reference the other package's file instead of duplicating detail.
 
+## Commit messages
+
+- English only.
+- Subject: `<package>: <summary>`, naming the touched stow package(s)
+  (`opencode: ...`, `scripts, opencode: ...`); root `AGENTS.md` and
+  `.gitignore` changes use `AGENTS.md:` / `gitignore:`.
+- Body: what changed and why, with concrete paths, versions and
+  reasons; lines ≤ 80 chars.
+
 ## Cross-package facts
 
 - **Secrets**: `~/.config/.env` is sourced by bash and fish but **not
