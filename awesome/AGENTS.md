@@ -52,6 +52,33 @@ Both rules must stay mutually exclusive: awful.rules merges properties of
 all matching rules but runs *every* matching rule's callback — a layered
 "catch then override" would still resize the app window.
 
+## GIMP dialog rules
+
+Same idea for GIMP 3: all windows share class `Gimp`/`gimp`. The canvas
+frame is `type = "normal"`; dialogs (Open Image, Save Image, Preferences,
+plugin windows with a transient parent) are `type = "dialog"`. `rules.lua`
+puts the canvas on tag 5 and gives every other class match
+`floating = true` + `resize` — small and centered like LO dialogs.
+
+The rule's callback alone is not enough: GIMP restores each dialog's
+position from `sessionrc` with a ConfigureRequest right after mapping
+(`request::geometry`, context `ewmh`), which overrides the placement.
+`place_gimp_dialog` marks the client for 250ms and the
+`request::geometry` handler re-runs `resize` only inside that window;
+later geometry changes (dialogs that grow/shrink while editing values)
+are left alone. Popup menus and combo popups are override-redirect /
+popup types and never managed.
+
+## LibreCAD rules
+
+LibreCAD is Qt5, class `LibreCAD` (instance `librecad`). The main MDI
+window is `type = "normal"`; dialogs such as Widget Options are
+`type = "dialog"`. `rules.lua` sends every LibreCAD window to tag 5,
+makes the main window non-floating + maximized, and gives dialogs
+`floating = true` + `resize` — the same split as the office rules.
+Qt popup menus share the class but are override-redirect and transient,
+so awesome never manages them.
+
 ## Notifications
 
 **Awesome is the notification daemon** — there is no dunst/notify-send

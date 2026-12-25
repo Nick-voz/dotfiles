@@ -1,5 +1,6 @@
 local awful = require("awful")
 local beautiful = require("beautiful")
+local gears = require("gears")
 -- local ruled = require("ruled")
 
 resize = function(c)
@@ -12,6 +13,28 @@ resize = function(c)
 	})
 	awful.placement.centered(c, { honor_workarea = true })
 end
+
+-- GIMP moves its dialogs to the position saved in sessionrc right after
+-- map; recenter only during that initial window, not on later resizes.
+local gimp_placing = setmetatable({}, { __mode = "k" })
+
+local function place_gimp_dialog(c)
+	resize(c)
+	gimp_placing[c] = true
+	gears.timer({
+		timeout = 0.25,
+		single_shot = true,
+		autostart = true,
+		callback = function()
+			gimp_placing[c] = nil
+		end,
+	})
+end
+
+client.connect_signal("request::geometry", function(c, context)
+	if context ~= "ewmh" or not gimp_placing[c] then return end
+	resize(c)
+end)
 
 awful.rules.rules = {
 	{
@@ -65,6 +88,12 @@ awful.rules.rules = {
 		properties = { screen = 1, tag = "5" },
 	},
 	{ rule_any = { class = { "Gimp", "gimp" } }, properties = { screen = 1, tag = "5" } },
+	{
+		rule_any = { class = { "Gimp", "gimp" } },
+		except = { type = "normal" },
+		properties = { floating = true },
+		callback = place_gimp_dialog,
+	},
 	{ rule = { class = "btop" }, properties = { screen = 1, tag = "8" } },
 	{
 		rule_any = { class = { "Happ", "Throne" } },
@@ -100,6 +129,17 @@ awful.rules.rules = {
 	},
 	{
 		rule = { class = "Soffice" },
+		except = { type = "normal" },
+		properties = { floating = true },
+		callback = resize,
+	},
+	{ rule = { class = "LibreCAD" }, properties = { screen = 1, tag = "5" } },
+	{
+		rule = { class = "LibreCAD", type = "normal" },
+		properties = { floating = false, maximized = true },
+	},
+	{
+		rule = { class = "LibreCAD" },
 		except = { type = "normal" },
 		properties = { floating = true },
 		callback = resize,
