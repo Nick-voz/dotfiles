@@ -9,3 +9,5 @@ fontconfig/
 opencode/.config/opencode/skills/read-pdfs/.venv/
 # ASD-STE100 Issue 9 converted workspace (copyrighted text, machine-local)
 opencode/.config/opencode/skills/asd-ste100/assets/ASD-STE100_ISSUE9/
+# GTK bookmarks (machine-local paths written by GTK apps)
+gtk/.config/gtk-3.0/bookmarks
