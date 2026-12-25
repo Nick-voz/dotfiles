@@ -7,3 +7,5 @@ karabiner/.config/karabiner/automatic_backups/
 fontconfig/
 # read-pdfs skill venv (machine-local deps, recreated from requirements.txt)
 opencode/.config/opencode/skills/read-pdfs/.venv/
+# ASD-STE100 Issue 9 converted workspace (copyrighted text, machine-local)
+opencode/.config/opencode/skills/asd-ste100/assets/ASD-STE100_ISSUE9/

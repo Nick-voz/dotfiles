@@ -42,6 +42,18 @@
   Slovak/Czech section; SKILL.md at repo root, plus the
   `scripts/forensic_residue.py` tool for mechanical residue cleanup
   on drafts).
+- `skills/asd-ste100/` — vendored ASD-STE100 Simplified Technical
+  English (Issue 9) writing/checking skill from
+  <https://github.com/nuelcyoung/asd-ste100>. `SKILL.md` and
+  `references/dictionary-access.md` were locally patched to check the
+  converted official Issue 9 workspace first. A local
+  `references/russian-instructions.md` adds an STE-inspired Russian
+  instructions guide (no compliance claims), and `SKILL.md` now also triggers
+  on Russian instructions. The workspace
+  (`assets/ASD-STE100_ISSUE9/`, Markdown + manifest, no PDF) is
+  gitignored because the standard is copyrighted; the original PDF lives
+  at `~/Documents/ASD-STE100_ISSUE9.pdf`. Re-vendoring wipes the patch
+  and workspace; regenerate with `read-pdfs` from that PDF.
 - `skills/read-pdfs/` — vendored token-efficient PDF reader from
   <https://github.com/brainqub3/read-pdfs> (the `skills/read-pdfs/`
   dir): converts a PDF once to a Markdown workspace, figures become
@@ -100,6 +112,19 @@ rm -rf opencode/.config/opencode/skills/humanizer
 mkdir -p opencode/.config/opencode/skills/humanizer
 cp -r /tmp/humanizer/. opencode/.config/opencode/skills/humanizer/
 rm -rf opencode/.config/opencode/skills/humanizer/.git* /tmp/humanizer
+stow -R opencode
+```
+
+Asd-ste100 — re-vendoring wipes the local patch and the gitignored
+workspace (regenerate it from `~/Documents/ASD-STE100_ISSUE9.pdf` with
+the read-pdfs skill, then reapply the dictionary-access patch):
+
+```sh
+git clone --depth 1 https://github.com/nuelcyoung/asd-ste100 /tmp/asd-ste100
+rm -rf opencode/.config/opencode/skills/asd-ste100
+mkdir -p opencode/.config/opencode/skills/asd-ste100
+cp -r /tmp/asd-ste100/. opencode/.config/opencode/skills/asd-ste100/
+rm -rf opencode/.config/opencode/skills/asd-ste100/.git /tmp/asd-ste100
 stow -R opencode
 ```
 
