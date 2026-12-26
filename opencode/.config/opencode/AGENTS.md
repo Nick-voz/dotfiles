@@ -3,7 +3,7 @@
 ## Model tiers (set in global opencode.json)
 
 - Main work: `build` and `general` on the main model
-  (`opencode-go/deepseek-v4.1-flash`); a child with no configured model
+  (`opencode-go/deepseek-v4.1-flash#high`); a child with no configured model
   inherits the parent's.
 - Heavy planning: `plan` and the `planner` subagent on
   (`opencode-go/deepseek-v4-pro`), read-only.
