@@ -18,6 +18,16 @@
   `uv tool install gimp-mcp`; its GIMP 3.2 bridge plug-in lives in
   `~/.config/GIMP/3.2/plug-ins/gimp-mcp-bridge` (`gimp-mcp setup
   --clients none`), and GIMP must be restarted after a plug-in update.
+  The `blender` MCP server (`blender-mcp`) is the official Blender Lab
+  server, installed via `uv tool install
+  "git+https://projects.blender.org/lab/blender_mcp.git#subdirectory=mcp"`;
+  its `mcp` extension lives in
+  `~/.config/blender/5.3/extensions/user_default/mcp` (release
+  `mcp-1.0.3.zip` via `blender --command extension install-file -r
+  user_default -e`). The add-on auto-starts the bridge on
+  `127.0.0.1:9876` while Blender is open, so Blender's *Allow Online
+  Access* preference must stay enabled (`use_online_access` saved in
+  `userpref.blend`).
   Subagent models apply strictly; a primary agent's `model` is only a
   preference — switching agent in a live session keeps its model
   (docs/agents), so the `planner` subagent is the enforced planning

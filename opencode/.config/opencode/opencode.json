@@ -35,6 +35,11 @@
       "type": "local",
       "command": ["gimp-mcp", "serve"],
       "enabled": true
+    },
+    "blender": {
+      "type": "local",
+      "command": ["blender-mcp"],
+      "enabled": true
     }
   },
   "permissions": [
