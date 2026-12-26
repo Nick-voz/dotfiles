@@ -18,4 +18,21 @@ custom Qt style sheet:
 
 After editing the QSS, reload it in LibreCAD with `Ctrl+T` (Options →
 Reload Style Sheet); config changes in `LibreCAD.conf` need an app
-restart. The app is stowed to `~/.config/LibreCAD` (a directory symlink).
+restart.
+
+## Machine-local config
+
+LibreCAD rewrites `LibreCAD.conf` on exit with window geometry, dock
+layout, recent files and last paths. To keep that state out of the repo:
+
+- `LibreCAD.conf` is tracked as a seed only and ignored by `.stowrc`
+  (`--ignore=LibreCAD\.conf$`), alongside `opencode`'s `cli.json`.
+- The live file is a regular file at `~/.config/LibreCAD/LibreCAD.conf`;
+  `~/.config/LibreCAD` must be a real directory with per-file symlinks
+  (only `catppuccin-mocha.qss` is linked into it). Don't let stow fold
+  the directory into one symlink; if `~/.config/LibreCAD` is recreated,
+  `mkdir -p ~/.config/LibreCAD` before re-stowing.
+- Seed or restore the live file with:
+  `cp ~/dotfiles/librecad/.config/LibreCAD/LibreCAD.conf ~/.config/LibreCAD/`
+- Don't copy the live file back wholesale: it contains runtime state.
+  Port intended setting changes into the repo copy manually.

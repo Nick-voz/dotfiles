@@ -1,4 +1,5 @@
 --ignore=^AGENTS\.md$
 --ignore=^BUG-.*\.md$
 --ignore=cli\.json$
+--ignore=LibreCAD\.conf$
 --ignore=^\.DS_Store$
