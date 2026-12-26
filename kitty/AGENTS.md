@@ -6,6 +6,8 @@ Awesome, so GUI shells inherit it); `rc.lua` and tv channels fall back to
 
 ## Tab keymaps
 
+- `ctrl+t` → `new_tab`; `ctrl+shift+t` → `new_tab_with_cwd`
+  (new tab in the active window's cwd)
 - `ctrl+[1..9,0]` → `goto_tab 1..10`
 - `ctrl+shift+[1..9,0]` → move the active tab to position 1..10
 
