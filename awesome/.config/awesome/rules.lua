@@ -144,6 +144,17 @@ awful.rules.rules = {
 		properties = { floating = true },
 		callback = resize,
 	},
+	{ rule_any = { class = { "Blender", "blender" } }, properties = { screen = 1, tag = "5" } },
+	{
+		rule = { class = "Blender", name = "Blender %d+%.%d+%.%d+$" },
+		properties = { floating = false, maximized = true },
+	},
+	{
+		rule = { class = "Blender" },
+		except = { name = "Blender %d+%.%d+%.%d+$" },
+		properties = { floating = true },
+		callback = resize,
+	},
 	{ rule = { class = "Xdg-desktop-portal-gtk" }, properties = { floating = true }, callback = resize },
 	{ rule = { class = "tv" }, properties = { floating = true, focus = true }, callback = resize },
 	{

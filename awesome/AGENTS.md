@@ -79,6 +79,20 @@ makes the main window non-floating + maximized, and gives dialogs
 Qt popup menus share the class but are override-redirect and transient,
 so awesome never manages them.
 
+## Blender rules
+
+Blender is X11 class `Blender`/`blender`. Its secondary windows
+(Preferences, file view, render) are also plain `type = "normal"`
+windows without `WM_TRANSIENT_FOR`, so they cannot be split out by type
+like LibreOffice or GIMP. The main window title always ends with the
+version (`… — Blender 5.3.1`); the popups have their own titles.
+
+`rules.lua` sends every Blender window to tag 5. The main window (name
+matching `Blender %d+%.%d+%.%d+$`) is non-floating + maximized, all
+other class matches get `floating = true` + `resize` — small and
+centered like office dialogs. Blender's own popups (menus, search,
+color pickers) are in-window and never managed.
+
 ## Notifications
 
 **Awesome is the notification daemon** — there is no dunst/notify-send
