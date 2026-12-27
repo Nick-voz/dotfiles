@@ -1,0 +1,7 @@
+[Unit]
+Description=Weekly Epson L130 test page (print / retry)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/epson-l130-test-print
+TimeoutStartSec=700

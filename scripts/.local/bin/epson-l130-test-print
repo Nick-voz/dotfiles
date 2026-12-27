@@ -1,0 +1,175 @@
+#!/usr/bin/env bash
+set -u
+
+QUEUE="L130-Series"
+PDF="$HOME/Documents/printer-tests/l130-combined.pdf"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/epson-l130-test"
+STATE_FILE="$STATE_DIR/state"
+LOCK_FILE="$STATE_DIR/lock"
+
+JOB_TIMEOUT=600        # 10 min per CUPS job
+BASE_DELAY=600         # 10 min first retry
+MAX_DELAY=7200         # 2 h max retry delay
+NOTIFY_AFTER=3         # failures before first notification
+NOTIFY_REPEAT=43200    # 12 h between repeat notifications
+
+mkdir -p "$STATE_DIR" || exit 1
+exec 9>"$LOCK_FILE"
+flock -n 9 || exit 0
+
+log() { printf '%s %s\n' "$(date '+%F %T')" "$*"; }
+
+now=$(date +%s)
+week=$(date +%G-%V)
+monday=$(date -d "$(date +%F) -$(( $(date +%u) - 1 )) days" +%F)
+prev_week=$(date -d "$monday -7 days" +%G-%V)
+monday_noon=$(date -d "$monday 12:00:00" +%s)
+
+LAST_SUCCESS_WEEK=""
+LAST_SUCCESS_AT=0
+FAIL_COUNT=0
+NEXT_ATTEMPT=0
+LAST_NOTIFY=0
+if [[ -f "$STATE_FILE" ]]; then
+  LAST_SUCCESS_WEEK=$(sed -n 's/^LAST_SUCCESS_WEEK=//p' "$STATE_FILE" | tail -1)
+  LAST_SUCCESS_AT=$(sed -n 's/^LAST_SUCCESS_AT=//p' "$STATE_FILE" | tail -1)
+  FAIL_COUNT=$(sed -n 's/^FAIL_COUNT=//p' "$STATE_FILE" | tail -1)
+  NEXT_ATTEMPT=$(sed -n 's/^NEXT_ATTEMPT=//p' "$STATE_FILE" | tail -1)
+  LAST_NOTIFY=$(sed -n 's/^LAST_NOTIFY=//p' "$STATE_FILE" | tail -1)
+fi
+for v in LAST_SUCCESS_AT FAIL_COUNT NEXT_ATTEMPT LAST_NOTIFY; do
+  [[ ${!v} =~ ^[0-9]+$ ]] || printf -v "$v" '%s' 0
+done
+
+save_state() {
+  local tmp="${STATE_FILE}.tmp"
+  cat > "$tmp" <<EOF
+LAST_SUCCESS_WEEK=$LAST_SUCCESS_WEEK
+LAST_SUCCESS_AT=$LAST_SUCCESS_AT
+FAIL_COUNT=$FAIL_COUNT
+NEXT_ATTEMPT=$NEXT_ATTEMPT
+LAST_NOTIFY=$LAST_NOTIFY
+EOF
+  mv -f "$tmp" "$STATE_FILE"
+}
+
+clamp_next() {
+  local ts="$1" hm day6
+  while :; do
+    hm=$((10#$(date -d "@$ts" +%H%M)))
+    if (( hm < 600 )); then
+      ts=$(date -d "$(date -d "@$ts" +%F) 06:00:00" +%s)
+    elif (( hm >= 2200 )); then
+      day6=$(date -d "$(date -d "@$ts" +%F) 06:00:00" +%s)
+      ts=$((day6 + 86400))
+    else
+      break
+    fi
+  done
+  printf '%s\n' "$ts"
+}
+
+notify_error() {
+  local msg="$1"
+  log "NOTIFY: $msg"
+  if command -v notify-send >/dev/null 2>&1; then
+    if [[ -z ${DBUS_SESSION_BUS_ADDRESS:-} && -S "/run/user/$(id -u)/bus" ]]; then
+      export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
+    fi
+    timeout 5 notify-send -a "Epson L130 — тест" -u critical \
+      "Тестовая печать Epson L130 не удалась" "$msg" >/dev/null 2>&1 \
+      || log "WARN notify-send failed"
+  fi
+}
+
+fail_job() {
+  local reason="$1" exp delay next ft
+  ft=$(date +%s)
+  log "ERROR: $reason (fail_count=$((FAIL_COUNT + 1)))"
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+  exp=$((FAIL_COUNT - 1))
+  (( exp > 10 )) && exp=10
+  delay=$((BASE_DELAY * (1 << exp)))
+  (( delay > MAX_DELAY )) && delay=MAX_DELAY
+  next=$(clamp_next "$((ft + delay))")
+  NEXT_ATTEMPT=$next
+  if (( FAIL_COUNT >= NOTIFY_AFTER )) && \
+     { (( LAST_NOTIFY == 0 )) || (( ft - LAST_NOTIFY >= NOTIFY_REPEAT )); }; then
+    LAST_NOTIFY=$ft
+    notify_error "Ошибок подряд: $FAIL_COUNT. Причина: $reason. Следующая попытка: $(date -d "@$next" '+%d.%m %H:%M')."
+  fi
+  save_state
+  exit 1
+}
+
+# First run: pretend last success was last week so the first print waits for
+# the next scheduled noon instead of firing immediately.
+if [[ -z "$LAST_SUCCESS_WEEK" ]]; then
+  LAST_SUCCESS_WEEK="$prev_week"
+  save_state
+fi
+
+if [[ "$LAST_SUCCESS_WEEK" == "$week" ]]; then
+  exit 0
+fi
+
+hm=$((10#$(date -d "@$now" +%H%M)))
+if (( hm < 600 || hm >= 2200 )); then
+  exit 0
+fi
+
+if (( FAIL_COUNT > 0 )); then
+  (( now < NEXT_ATTEMPT )) && exit 0
+else
+  if [[ "$LAST_SUCCESS_WEEK" == "$prev_week" ]] && (( now < monday_noon )); then
+    exit 0
+  fi
+fi
+
+if [[ ! -r "$PDF" ]]; then
+  fail_job "missing test page: $PDF"
+fi
+
+log "starting print job (ISO week $week, attempt with fail_count=$FAIL_COUNT)"
+lp_out=$(lp -d "$QUEUE" -t "Epson L130 weekly test page" "$PDF" 2>&1) \
+  || fail_job "lp failed: $lp_out"
+
+if [[ "$lp_out" =~ request\ id\ is\ ([^[:space:]]+)-([0-9]+) ]]; then
+  job="${BASH_REMATCH[1]}-${BASH_REMATCH[2]}"
+  job_num="${BASH_REMATCH[2]}"
+else
+  fail_job "cannot parse lp output: $lp_out"
+fi
+
+started=$now
+deadline=$((started + JOB_TIMEOUT))
+while (( $(date +%s) < deadline )); do
+  if ! lpstat -W not-completed -o "$QUEUE" 2>/dev/null | grep -q "^${job}[[:space:]]"; then
+    break
+  fi
+  sleep 2
+done
+
+if lpstat -W not-completed -o "$QUEUE" 2>/dev/null | grep -q "^${job}[[:space:]]"; then
+  cancel "$job" >/dev/null 2>&1 || true
+  fail_job "job $job hung for ${JOB_TIMEOUT}s (cancelled)"
+fi
+
+job_state=$(ipptool -tv "ipp://localhost/jobs/${job_num}" \
+  /usr/share/cups/ipptool/get-job-attributes.test 2>/dev/null \
+  | awk '/job-state \(enum\)/{sub(/.*= /,""); print; exit}')
+
+if [[ "$job_state" != "completed" ]]; then
+  fail_job "job $job state: ${job_state:-unknown}"
+fi
+
+finish=$(date +%s)
+elapsed=$(( finish - started ))
+log "SUCCESS: job $job completed in ${elapsed}s"
+LAST_SUCCESS_WEEK="$week"
+LAST_SUCCESS_AT=$finish
+FAIL_COUNT=0
+NEXT_ATTEMPT=0
+LAST_NOTIFY=0
+save_state
+exit 0

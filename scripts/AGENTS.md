@@ -16,6 +16,13 @@ into a symlink into the repo — same trap as `systemd/AGENTS.md`).
   native shutter sound — extra sounds are wrong (`-i` is the system
   capture UI itself, so an added chime just double-dings). `-i` cancel
   (Esc) exits 0 silently.
+- `epson-l130-test-print`: weekly Epson L130 test print via CUPS queue
+  `L130-Series` (`~/Documents/printer-tests/l130-combined.pdf`), driven by
+  `epson-l130-test-print.timer` (package systemd). Prints at daily 12:00
+  check, at most once per ISO week; missed date catches up at first allowed
+  run. Retries 10/20/40/80/120 min only 06:00–22:00; job timeout 10 min
+  (cancel + retry); after 3 errors notify-send + journal, repeat every 12 h.
+  State: `~/.local/state/epson-l130-test/state`; logs in user journal.
 - Default mode detaches: the script re-executes itself under
   `nohup &` (`_TOPDF_WORKER=1`), so the conversion outlives the
   terminal; launch itself is silent, progress/result arrive as
