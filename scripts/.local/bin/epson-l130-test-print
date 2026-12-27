@@ -54,14 +54,14 @@ EOF
 }
 
 clamp_next() {
-  local ts="$1" hm day6
+  local ts="$1" hm day12
   while :; do
     hm=$((10#$(date -d "@$ts" +%H%M)))
-    if (( hm < 600 )); then
-      ts=$(date -d "$(date -d "@$ts" +%F) 06:00:00" +%s)
+    if (( hm < 1200 )); then
+      ts=$(date -d "$(date -d "@$ts" +%F) 12:00:00" +%s)
     elif (( hm >= 2200 )); then
-      day6=$(date -d "$(date -d "@$ts" +%F) 06:00:00" +%s)
-      ts=$((day6 + 86400))
+      day12=$(date -d "$(date -d "@$ts" +%F) 12:00:00" +%s)
+      ts=$((day12 + 86400))
     else
       break
     fi
@@ -114,7 +114,7 @@ if [[ "$LAST_SUCCESS_WEEK" == "$week" ]]; then
 fi
 
 hm=$((10#$(date -d "@$now" +%H%M)))
-if (( hm < 600 || hm >= 2200 )); then
+if (( hm < 1200 || hm >= 2200 )); then
   exit 0
 fi
 

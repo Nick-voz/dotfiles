@@ -1,8 +1,8 @@
 [Unit]
-Description=Wake-up for Epson L130 weekly test page (06-22, daily noon check)
+Description=Wake-up for Epson L130 weekly test page (12-22, daily noon check)
 
 [Timer]
-OnCalendar=*-*-* 06..21:00/10:00
+OnCalendar=*-*-* 12..21:00/10:00
 Persistent=true
 AccuracySec=1min
 Unit=epson-l130-test-print.service

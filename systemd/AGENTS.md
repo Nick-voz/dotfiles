@@ -91,11 +91,11 @@ respawns.
 
 ## epson-l130-test-print
 
-Oneshot user service on a timer (`OnCalendar=*-*-* 06..21:00/10:00`,
+Oneshot user service on a timer (`OnCalendar=*-*-* 12..21:00/10:00`,
 `Persistent=true`) that drives `~/.local/bin/epson-l130-test-print` (scripts
 package): weekly test page to `L130-Series`, primary check daily 12:00 but
 not more than once per ISO week; missed date catches up at first run in
-window. Retries 10/20/40/80/120 min clamped to 06:00–22:00; CUPS job waits
+window. Retries 10/20/40/80/120 min clamped to 12:00–22:00; CUPS job waits
 up to 10 min, then `cancel` + retry. After 3 consecutive errors `notify-send`
 + journal, repeat every 12 h. State in `~/.local/state/epson-l130-test/`.
 Do not enable by default for all machines if printer absent; enable manually:

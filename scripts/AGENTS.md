@@ -20,7 +20,7 @@ into a symlink into the repo — same trap as `systemd/AGENTS.md`).
   `L130-Series` (`~/Documents/printer-tests/l130-combined.pdf`), driven by
   `epson-l130-test-print.timer` (package systemd). Prints at daily 12:00
   check, at most once per ISO week; missed date catches up at first allowed
-  run. Retries 10/20/40/80/120 min only 06:00–22:00; job timeout 10 min
+  run. Retries 10/20/40/80/120 min only 12:00–22:00; job timeout 10 min
   (cancel + retry); after 3 errors notify-send + journal, repeat every 12 h.
   State: `~/.local/state/epson-l130-test/state`; logs in user journal.
 - Default mode detaches: the script re-executes itself under
