@@ -20,7 +20,7 @@ the `web-search.sh` helper, launched from `tv menu`. Translate is the
 The channels that run *in* the menu window — `menu`, `apps`, `bookmarks`
 and `power` (the `Mod4` hotkeys go through `menu.open`), plus the steps
 `menu` chains into it with `--send` and the ones the helper scripts run
-there (`brightness`, `clipboard`, `media`, `web-search`, `translate`,
+there (`brightness`, `clipboard`, `media`, `printer`, `web-search`, `translate`,
 `dirs-config`, `files-obsidian`) — all set
 `[ui.status_bar] hidden = true`, because that
 bottom line is nothing but hints (`CHANNEL menu | Remote Control: ctrl-t •
@@ -94,6 +94,26 @@ detached the way `apps-launch.sh` does (HUP trap, redirected stdio).
   from it, `awesome/AGENTS.md`), but that is only ever reaped by a restart
   for an *abandoned busy flow* — this action returns instantly and never
   leaves one, so the update window always survives.
+
+## Printer channel
+
+`tv printer` (also `tv menu` → Printer) manages the Epson L130 through
+`printer-list.sh`, `printer-preview.sh`, `printer-run.sh`.
+
+- Source rows are fixed actions (`action:...`) followed by active CUPS jobs
+  (`job:L130-Series-N`); `output` is the key, `display` the label.
+- Enter runs the selected action or cancels the selected job after a y/N
+  prompt; ctrl-d cancels a job; ctrl-p toggles queue pause/enable; ctrl-x
+  lists all actions (test page, 4×25% quadrants, nozzle check, head clean,
+  cancel all, system-config-printer, CUPS web, EWR waste counter).
+- Nozzle check/head clean/EWR require an empty queue and `/dev/usb/lp0`
+  (escputil/EWR raw USB). After head clean escputil leaves the printer
+  `Busy` until a power-cycle — the notification says so.
+- Print actions use the saved pages in `~/Documents/printer-tests/`.
+  Execute-mode actions re-exec `tv printer` to refresh the queue, except
+  manager/cups-web.
+- Prompts use plain `read` in the menu window for y/N only; no raw text
+  editing there (see the xremap note above).
 
 ## Clipboard channel
 
