@@ -102,6 +102,16 @@ Do not enable by default for all machines if printer absent; enable manually:
 `stow scripts systemd`, `systemctl --user daemon-reload`,
 `systemctl --user enable --now epson-l130-test-print.timer`.
 
+## firefox print default reverse
+
+`firefox.service` sets `LD_PRELOAD=~/.local/lib/libgtk-print-reverse.so`
+(scripts package): defaults GtkPrintSettings reverse=true for printer
+`L130-Series` so the system GTK dialog opens with Reverse checked. Do NOT
+set CUPS `outputorder=reverse` instead: GTK only sends OutputOrder=Reverse
+when checked and never sends Normal when unchecked, so the checkbox would
+stop working. Firefox's `print.printer_*.print_reversed` pref is ignored
+by the system-dialog code.
+
 ## nextcloud-sync
 
 - Timers fire every minute — `obsidian` at :05, `obsidian-dnd` at :25,

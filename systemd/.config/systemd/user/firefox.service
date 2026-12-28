@@ -5,6 +5,7 @@ PartOf=graphical-session.target
 StartLimitIntervalSec=0
 
 [Service]
+Environment=LD_PRELOAD=/home/nik/.local/lib/libgtk-print-reverse.so
 ExecStart=/usr/bin/firefox
 Restart=always
 RestartSec=100ms

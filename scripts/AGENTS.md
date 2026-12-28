@@ -16,6 +16,12 @@ into a symlink into the repo — same trap as `systemd/AGENTS.md`).
   native shutter sound — extra sounds are wrong (`-i` is the system
   capture UI itself, so an added chime just double-dings). `-i` cancel
   (Esc) exits 0 silently.
+- `.local/lib/libgtk-print-reverse.so` (source `gtk-print-reverse.c`): tiny
+  LD_PRELOAD shim for `firefox.service`; makes new GtkPrintSettings default
+  reverse for printer `L130-Series`, so the GTK system-dialog Reverse checkbox
+  starts checked and can still be unchecked. Rebuild from `.local/lib`:
+  `gcc -shared -fPIC -O2 -o libgtk-print-reverse.so gtk-print-reverse.c -ldl`.
+  `~/.local/lib` must be a real directory before `stow scripts`.
 - `epson-l130-test-print`: weekly Epson L130 test print via CUPS queue
   `L130-Series` (`~/Documents/printer-tests/l130-combined.pdf`), driven by
   `epson-l130-test-print.timer` (package systemd). Prints at daily 12:00
