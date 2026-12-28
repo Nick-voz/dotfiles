@@ -97,23 +97,25 @@ detached the way `apps-launch.sh` does (HUP trap, redirected stdio).
 
 ## Printer channel
 
-`tv printer` (also `tv menu` → Printer) manages the Epson L130 through
-`printer-list.sh`, `printer-preview.sh`, `printer-run.sh`.
+`tv printer` (also `tv menu` → Printer) manages the Epson L130. The list is
+the active CUPS queue only — print and maintenance operations are ctrl-x
+actions, not list rows, so a job and an action never sit side by side.
 
-- Source rows are fixed actions (`action:...`) followed by active CUPS jobs
-  (`job:L130-Series-N`); `output` is the key, `display` the label.
-- Enter runs the selected action or cancels the selected job after a y/N
-  prompt; ctrl-d cancels a job; ctrl-p toggles queue pause/enable; ctrl-x
-  lists all actions (test page, 4×25% quadrants, nozzle check, head clean,
-  cancel all, system-config-printer, CUPS web, EWR waste counter).
-- Nozzle check/head clean/EWR require an empty queue and `/dev/usb/lp0`
-  (escputil/EWR raw USB). After head clean escputil leaves the printer
-  `Busy` until a power-cycle — the notification says so.
-- Print actions use the saved pages in `~/Documents/printer-tests/`.
-  Execute-mode actions re-exec `tv printer` to refresh the queue, except
-  manager/cups-web.
+- `printer-list.sh` prints `job:L130-Series-N<TAB>Задание N size` rows for
+  every active job, or a single `empty:<TAB>Очередь пуста` placeholder.
+- `ctrl-d` cancels the selected job after a y/N prompt; the only key bound
+  (`enter` stays unbound, as in the docker/systemd/procs list-management
+  channels). Cancelling ends with `exec tv printer` to refresh, like the
+  downloads delete.
+- ctrl-x actions: test page (`l130-combined.pdf`), 4×25% quadrants
+  (`quad-colors-25pct.pdf`), queue pause/enable, cancel all (confirm).
+  All run in `execute` mode and end with `exec tv printer`.
 - Prompts use plain `read` in the menu window for y/N only; no raw text
   editing there (see the xremap note above).
+- Deliberately absent: nozzle check, head clean/ink purge (done physically
+  on the printer — hold the paper-feed button ~3 s), EWR waste counter
+  (`~/Documents/printer-tests/ewr-1.6.2/ewr --model L130 --status
+  --no-update` from a terminal), system-config-printer, CUPS web.
 
 ## Clipboard channel
 

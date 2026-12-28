@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# usage: printer-run.sh <action> [row-key]
+# usage: printer-run.sh <action> [job-key]
+# Dispatcher for the tv printer channel's actions (ctrl-d and ctrl-x).
+# Mutating actions end with `exec tv printer` to refresh the list in place.
 set -u
 QUEUE="L130-Series"
 export LC_ALL=C
 
 PDF_TEST="$HOME/Documents/printer-tests/l130-combined.pdf"
 PDF_QUAD="$HOME/Documents/printer-tests/quad-colors-25pct.pdf"
-EWR="$HOME/Documents/printer-tests/ewr-1.6.2/ewr"
 
 notify() {
   notify-send -a "Epson L130" "${1:-}" "${2:-}" >/dev/null 2>&1 || true
@@ -32,17 +33,6 @@ active_jobs() {
   lpstat -o "$QUEUE" 2>/dev/null || true
 }
 
-require_idle() {
-  if [ -n "$(active_jobs)" ]; then
-    notify 'Принтер занят' 'В очереди есть задания — дождись их завершения или отмени.'
-    return 1
-  fi
-  if [ ! -e /dev/usb/lp0 ]; then
-    notify 'Принтер недоступен' 'Нет /dev/usb/lp0 — проверь USB и питание.'
-    return 1
-  fi
-}
-
 print_pdf() { # <title> <path>
   local title=$1 path=$2 out
   if [ ! -r "$path" ]; then
@@ -62,27 +52,6 @@ do_test_page() {
 
 do_quad_page() {
   print_pdf 'Epson L130 25% quadrants' "$PDF_QUAD"
-}
-
-do_nozzle_check() {
-  require_idle || return 1
-  local out
-  if ! out=$(timeout 20 escputil -m escp2-l130 -n -r /dev/usb/lp0 2>&1); then
-    notify 'Ошибка проверки дюз' "$out"
-    return 1
-  fi
-  notify 'Проверка дюз' 'Отправлено на печать — проверь шаблон на листе.'
-}
-
-do_head_clean() {
-  require_idle || return 1
-  confirm 'Запустить очистку головки?' || return 0
-  local out
-  if ! out=$(timeout 20 escputil -m escp2-l130 -c -r /dev/usb/lp0 2>&1); then
-    notify 'Ошибка очистки' "$out"
-    return 1
-  fi
-  notify 'Очистка головки' 'Запущена. Дождись тишины, затем выключи и включи принтер.'
 }
 
 do_queue_toggle() {
@@ -137,58 +106,13 @@ do_cancel_job() {
   fi
 }
 
-do_manager() {
-  (trap '' HUP; setsid system-config-printer --show-jobs "$QUEUE" </dev/null >/dev/null 2>&1 &)
-}
-
-do_cups_web() {
-  (trap '' HUP; setsid xdg-open "http://localhost:631/printers/$QUEUE" </dev/null >/dev/null 2>&1 &)
-}
-
-do_ewr() {
-  require_idle || return 1
-  if [ ! -x "$EWR" ]; then
-    notify 'EWR' "Не найден $EWR"
-    return 1
-  fi
-  if [ -t 1 ] && command -v less >/dev/null 2>&1; then
-    "$EWR" --model L130 --status --no-update 2>&1 | less -R
-  else
-    "$EWR" --model L130 --status --no-update 2>&1
-  fi
-}
-
-do_action() {
-  case "$1" in
-    test-page) do_test_page ;;
-    quad-page) do_quad_page ;;
-    nozzle-check) do_nozzle_check ;;
-    head-clean) do_head_clean ;;
-    queue-toggle) do_queue_toggle ;;
-    cancel-all) do_cancel_all ;;
-    cancel-job) do_cancel_job "${2:-}" ;;
-    manager) do_manager ;;
-    cups-web) do_cups_web ;;
-    ewr-counter) do_ewr ;;
-    *) notify 'Принтер' "Неизвестное действие: $1" ;;
-  esac
-}
-
-action=${1:-run}
-key=${2:-}
-case "$action" in
-  run)
-    case "$key" in
-      action:*) do_action "${key#action:}" ;;
-      job:*) do_cancel_job "$key" ;;
-      *) notify 'Принтер' 'Выбери действие или задание.' ;;
-    esac
-    ;;
-  cancel-job) do_cancel_job "$key" ;;
-  *) do_action "$action" ;;
+case "${1:-}" in
+  test-page) do_test_page ;;
+  quad-page) do_quad_page ;;
+  queue-toggle) do_queue_toggle ;;
+  cancel-all) do_cancel_all ;;
+  cancel-job) do_cancel_job "${2:-}" ;;
+  *) notify 'Принтер' "Неизвестное действие: ${1:-}" ;;
 esac
 
-case "$action:${key#action:}" in
-  manager:* | cups-web:*) ;;
-  *) reload ;;
-esac
+reload

@@ -1,7 +1,7 @@
 [metadata]
 name = "printer"
-description = "Epson L130: очередь, тестовая печать, проверка дюз, очистка и CUPS"
-requirements = ["lpstat", "lp", "cancel", "cupsenable", "escputil", "notify-send"]
+description = "Epson L130: очередь печати; тестовая/4×25% и управление — в ctrl-x (Actions)"
+requirements = ["lpstat", "lp", "cancel", "cupsenable", "cupsdisable", "numfmt", "notify-send"]
 
 [source]
 command = "$HOME/.config/television/scripts/printer-list.sh"
@@ -18,25 +18,11 @@ shell = "bash"
 hidden = true
 
 [keybindings]
-enter = "actions:run"
 ctrl-d = "actions:cancel-job"
-ctrl-p = "actions:queue-toggle"
-
-[actions.run]
-description = "Выполнить выбранное действие / отменить выбранное задание"
-command = "\"$HOME/.config/television/scripts/printer-run.sh\" run '{split:\\t:0}'"
-shell = "bash"
-mode = "execute"
 
 [actions.cancel-job]
 description = "Отменить выбранное задание (с подтверждением)"
 command = "\"$HOME/.config/television/scripts/printer-run.sh\" cancel-job '{split:\\t:0}'"
-shell = "bash"
-mode = "execute"
-
-[actions.queue-toggle]
-description = "Поставить очередь на паузу / включить"
-command = "\"$HOME/.config/television/scripts/printer-run.sh\" queue-toggle"
 shell = "bash"
 mode = "execute"
 
@@ -47,43 +33,19 @@ shell = "bash"
 mode = "execute"
 
 [actions.quad-page]
-description = "Напечатать 4 прямоугольника по 25% (C/M/Y/K)"
+description = "Напечатать страницу 4×25% (C/M/Y/K)"
 command = "\"$HOME/.config/television/scripts/printer-run.sh\" quad-page"
 shell = "bash"
 mode = "execute"
 
-[actions.nozzle-check]
-description = "Проверка дюз (escputil -n)"
-command = "\"$HOME/.config/television/scripts/printer-run.sh\" nozzle-check"
-shell = "bash"
-mode = "execute"
-
-[actions.head-clean]
-description = "Очистка головки (escputil -c)"
-command = "\"$HOME/.config/television/scripts/printer-run.sh\" head-clean"
+[actions.queue-toggle]
+description = "Поставить очередь на паузу / включить"
+command = "\"$HOME/.config/television/scripts/printer-run.sh\" queue-toggle"
 shell = "bash"
 mode = "execute"
 
 [actions.cancel-all]
 description = "Отменить все задания очереди (с подтверждением)"
 command = "\"$HOME/.config/television/scripts/printer-run.sh\" cancel-all"
-shell = "bash"
-mode = "execute"
-
-[actions.manager]
-description = "Открыть system-config-printer (окно очереди)"
-command = "\"$HOME/.config/television/scripts/printer-run.sh\" manager"
-shell = "bash"
-mode = "execute"
-
-[actions.cups-web]
-description = "Открыть веб-интерфейс CUPS"
-command = "\"$HOME/.config/television/scripts/printer-run.sh\" cups-web"
-shell = "bash"
-mode = "execute"
-
-[actions.ewr-counter]
-description = "Показать счётчик подушек (EWR)"
-command = "\"$HOME/.config/television/scripts/printer-run.sh\" ewr-counter"
 shell = "bash"
 mode = "execute"
