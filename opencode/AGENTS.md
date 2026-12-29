@@ -45,7 +45,8 @@
 - `AGENTS.md` — global instructions: model tiers, subagent-delegation
   rules and the
   verified tool inventory (topdf/pandoc+eisvogel, poppler/qpdf/gs,
-  silicon, ImageMagick/GIMP/dot, LibreOffice headless, archive and
+  silicon, ImageMagick/GIMP, diagrams d2+graphviz, LibreOffice headless,
+  archive and
   terminal utils) — inlined, not referenced, so sessions need no
   project files to know the tools; OpenCode loads it into every session
   everywhere, watches it, applies edits live.
@@ -91,6 +92,24 @@
   `keep/revise/retract/send_back`. Repo `interop/` is copied inside the
   skill dir and the two `../../interop/` links in `SKILL.md` are
   patched to `interop/`; re-vendoring loses that patch.
+- `skills/d2/` — vendored D2 diagram skill from
+  <https://github.com/d2lang/d2> (`skills/d2/` dir: `SKILL.md` +
+  `references/`): declarative text → architecture, sequence, SQL/UML
+  and animated diagrams; loops `d2 validate` → render PNG → visual
+  review. The `d2` renderer (0.12.1) is installed via pacman outside
+  dotfiles; it is the default diagram tool. Local patch: a **Fallback**
+  line pointing to the `graphviz` skill when exact ranks, Graphviz-only
+  shapes or other layout engines are needed; re-vendoring loses it.
+- `skills/graphviz/` — vendored Graphviz DOT skill from
+  <https://github.com/markdown-viewer/skills> (CC-BY-4.0), pinned at
+  `ee9acf158600` — the last revision before the repo dropped the
+  `graphviz/` skill in its `documd-visuals` refactor. `SKILL.md` +
+  `references/syntax.md`; Graphviz `dot` 16.1.3 stays installed via
+  pacman as the D2 fallback. Local patches: a "D2 first, Graphviz as
+  fallback" routing section and a CLI render/review workflow (`dot`
+  `-Tsvg`/`-Tpng`, `fontname="Arial"` for Cyrillic, GOST 19.701 block
+  symbols). Re-vendoring means fetching `graphviz/` at that commit and
+  reapplying the patch.
 
 ## cli.json — TUI settings, tracked but never stowed
 
@@ -179,5 +198,31 @@ cp -r /tmp/groundcheck/skills/groundcheck/SKILL.md \
 rm -rf /tmp/groundcheck
 sed -i 's|(\.\./\.\./interop/claim-ledger\.md)|(interop/claim-ledger.md)|g' \
   opencode/.config/opencode/skills/groundcheck/SKILL.md
+cd ~/dotfiles && stow -R opencode
+```
+
+D2 — `skills/d2/` lives inside the repo's `skills/` subdir; re-vendoring
+wipes the local Fallback line (see above):
+
+```sh
+git clone --depth 1 https://github.com/d2lang/d2 /tmp/d2
+rm -rf opencode/.config/opencode/skills/d2
+cp -r /tmp/d2/skills/d2 opencode/.config/opencode/skills/
+rm -rf /tmp/d2
+cd ~/dotfiles && stow -R opencode
+```
+
+Graphviz — the upstream repo no longer ships `graphviz/`, so pin the last
+revision that did; the copy fetches raw files because the dir is gone from
+the default branch:
+
+```sh
+mkdir -p opencode/.config/opencode/skills/graphviz/references
+B=https://raw.githubusercontent.com/markdown-viewer/skills/ee9acf158600
+curl -sL "$B/graphviz/SKILL.md" \
+  -o opencode/.config/opencode/skills/graphviz/SKILL.md
+curl -sL "$B/graphviz/references/syntax.md" \
+  -o opencode/.config/opencode/skills/graphviz/references/syntax.md
+# then reapply the routing + CLI workflow patch to SKILL.md
 cd ~/dotfiles && stow -R opencode
 ```

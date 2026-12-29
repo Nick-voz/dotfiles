@@ -72,7 +72,10 @@ Project `AGENTS.md` rules override this section; explicit project bans
   fragment for mid-file numbering; `--highlight-lines 6-22` dims the
   rest; `-l bash` over `<(python3 file.py)` captures run output.
 - Images: ImageMagick 7.1 — call as `magick`; GIMP 3.2.6 — batch via
-  Script-Fu; graphviz `dot` for diagrams.
+  Script-Fu; diagrams: D2 first (`d2` skill, text → SVG/PNG/PDF, no
+  browser); Graphviz `dot` (`graphviz` skill) only when D2 can't:
+  exact ranks/ports/invisible nodes, Graphviz-only shapes, other layout
+  engines (neato/fdp/sfdp/twopi), very large graphs.
 - Office: LibreOffice 26.2 headless converts formats (`soffice
   --headless --convert-to csv <file.ods>`); if the GUI is open the
   headless call may attach to it instead. No openpyxl/pandas/odfpy —
