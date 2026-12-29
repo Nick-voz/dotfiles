@@ -25,18 +25,22 @@ Otherwise stay with D2.
 
 ## CLI workflow (render + review)
 
+**House style:** `~/.config/opencode/diagram-style.md` — Catppuccin Latte
+(light) / Mocha (dark) palette, JetBrains Mono (`fontname="JetBrains Mono"`),
+PNG output.
+
 `dot` is installed; write `diagram.dot`, render it, and look at the PNG:
 
 ```bash
-dot -Tsvg diagram.dot -o diagram.svg
-dot -Tpng diagram.dot -o diagram.png
+dot -Tpng diagram.dot -o diagram.png    # PNG is the house default
+dot -Tsvg diagram.dot -o diagram.svg    # only when asked
 ```
 
 - Syntax errors come back on stderr with line numbers — fix and rerun.
 - Always inspect the rendered PNG before delivering (arrows, crossings,
   clipped labels).
-- Cyrillic labels: set `fontname="Arial"` on `graph`, `node` and `edge`; the
-  default font may lack Cyrillic glyphs.
+- Cyrillic labels: set `fontname="JetBrains Mono"` on `graph`, `node` and
+  `edge` (it has Cyrillic glyphs; `Arial` also works).
 - GOST 19.701-style block diagrams: `rankdir=TB`, `splines=ortho`, ellipse
   for start/end, `shape=parallelogram` for I/O, `shape=diamond` for
   decisions, `shape=box` for process, `peripheries=2` for predefined

@@ -12,6 +12,8 @@ D2 turns declarative text into software diagrams: architecture, sequence, entity
 
 **Fallback:** when the layout needs exact rank control (`{rank=same}`, invisible spacers, explicit ports), Graphviz-only shapes/labels, another layout engine, or a very large graph, use Graphviz `dot` — see the `graphviz` skill.
 
+**House style:** `~/.config/opencode/diagram-style.md` — Catppuccin Latte (light) / Mocha (dark) palette blocks, JetBrains Mono via the CLI `--font-*` flags, PNG output.
+
 ---
 
 ## 1. Closed Verification Loop

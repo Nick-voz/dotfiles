@@ -55,6 +55,11 @@
 - `skills/beamer/` — vendored Beamer LaTeX slide skill from
   <https://github.com/Noi1r/beamer-skill> (the `beamer/` dir). OpenCode
   auto-discovers skills at `~/.config/opencode/skills/<id>/SKILL.md`.
+- `diagram-style.md` — house style for diagrams, shared by the `d2` and
+  `graphviz` skills: Catppuccin in two norms (Latte for light
+  deliverables, Mocha for dark), JetBrains Mono (D2 via CLI `--font-*`
+  flags, Graphviz via fontconfig `fontname`), PNG output by default;
+  palette tables plus copy-paste D2 / DOT snippets.
 - `skills/humanizer/` — vendored anti-AI-writing skill from
   <https://github.com/jooray/humanizer> (54 patterns, voice calibration,
   Slovak/Czech section; SKILL.md at repo root, plus the
@@ -97,19 +102,19 @@
   `references/`): declarative text → architecture, sequence, SQL/UML
   and animated diagrams; loops `d2 validate` → render PNG → visual
   review. The `d2` renderer (0.12.1) is installed via pacman outside
-  dotfiles; it is the default diagram tool. Local patch: a **Fallback**
-  line pointing to the `graphviz` skill when exact ranks, Graphviz-only
-  shapes or other layout engines are needed; re-vendoring loses it.
+  dotfiles; it is the default diagram tool. Local patch: **Fallback**
+  line pointing to the `graphviz` skill and a **House style** line
+  pointing to `diagram-style.md`; re-vendoring loses both.
 - `skills/graphviz/` — vendored Graphviz DOT skill from
   <https://github.com/markdown-viewer/skills> (CC-BY-4.0), pinned at
   `ee9acf158600` — the last revision before the repo dropped the
   `graphviz/` skill in its `documd-visuals` refactor. `SKILL.md` +
   `references/syntax.md`; Graphviz `dot` 16.1.3 stays installed via
   pacman as the D2 fallback. Local patches: a "D2 first, Graphviz as
-  fallback" routing section and a CLI render/review workflow (`dot`
-  `-Tsvg`/`-Tpng`, `fontname="Arial"` for Cyrillic, GOST 19.701 block
-  symbols). Re-vendoring means fetching `graphviz/` at that commit and
-  reapplying the patch.
+  fallback" routing section, a CLI render/review workflow (`dot -Tpng`
+  default, JetBrains Mono for Cyrillic, GOST 19.701 block symbols) and a
+  House style line pointing to `diagram-style.md`. Re-vendoring means
+  fetching `graphviz/` at that commit and reapplying the patch.
 
 ## cli.json — TUI settings, tracked but never stowed
 
