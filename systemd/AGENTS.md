@@ -1,7 +1,7 @@
 # systemd — user units
 
 All user units live here (`~/.config/systemd/user/`): `clipcat`, `discord`,
-`firefox`, `input`, `menu`, `obsidian`, `picom`, `steam`,
+`firefox`, `input`, `menu`, `obsidian`, `picom`, `polkit-gnome`, `steam`,
 `superproductivity`, `telegram`, `throne`, `udisksie`, `xremap`,
 `epson-l130-test-print.service` + `.timer`, `nextcloud-sync@.service` +
 timers, and the targets `graphical-login.target` / `graphical-apps.target`.
@@ -62,6 +62,17 @@ respawns.
   essentially instantly;
 - `500ms` — throne (it re-creates a TUN device, `100ms` races the teardown);
 - `1s` — infra units (`graphical-session.target`: picom, clipcat, xremap).
+
+## polkit-gnome
+
+Polkit authentication agent for `pkexec` and GUI apps using polkit.
+Before it there was no agent in the session, so `pkexec` could not
+prompt. Runs as `polkit-gnome.service` in `graphical-apps.target`;
+binary `/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1`.
+Its "Authenticate" dialog is handled by an awesome rule
+(`awesome/AGENTS.md`). Cancelling or aborting a polkit prompt counts as
+a failed PAM login (`pam_faillock`, source `polkit-1`): three lock the
+account for 10 minutes; reset with `faillock --user nik --reset`.
 
 ## throne
 

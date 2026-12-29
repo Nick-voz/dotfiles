@@ -15,6 +15,8 @@ if [ "$(uname)" = Linux ]; then
         *) PATH="$HOME/.local/bin:$PATH" ;;
     esac
     export PATH
+    export SUDO_ASKPASS="$HOME/.local/bin/askpass"
+    export SSH_ASKPASS="$HOME/.local/bin/askpass"
 fi
 
 # Default applications.

@@ -7,6 +7,6 @@ export XCURSOR_SIZE=32
 # systemd user units inherit only the manager environment. Qt/Electron
 # apps (Telegram, Throne, superproductivity) read the cursor theme from
 # XCURSOR_* env, not xrdb, so import before starting the session.
-systemctl --user import-environment DISPLAY XAUTHORITY XCURSOR_THEME XCURSOR_SIZE
-dbus-update-activation-environment --systemd DISPLAY XAUTHORITY XCURSOR_THEME XCURSOR_SIZE 2>/dev/null || true
+systemctl --user import-environment DISPLAY XAUTHORITY XCURSOR_THEME XCURSOR_SIZE SUDO_ASKPASS SSH_ASKPASS
+dbus-update-activation-environment --systemd DISPLAY XAUTHORITY XCURSOR_THEME XCURSOR_SIZE SUDO_ASKPASS SSH_ASKPASS 2>/dev/null || true
 systemctl --user start graphical-login.target

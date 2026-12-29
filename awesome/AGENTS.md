@@ -93,6 +93,15 @@ other class matches get `floating = true` + `resize` — small and
 centered like office dialogs. Blender's own popups (menus, search,
 color pickers) are in-window and never managed.
 
+## Password dialogs
+
+`rules.lua` keeps zenity (askpass) and polkit-gnome's "Authenticate"
+dialog floating, sticky, above and focused, with
+`center_password_dialog` centering only their natural size — `resize`
+(60% of the screen) is too big for a password prompt. Without a rule
+`lxqt-openssh-askpass` tiled fullscreen; zenity and polkit-gnome used
+their natural size but are pinned for consistent placement.
+
 ## Notifications
 
 **Awesome is the notification daemon** — there is no dunst/notify-send

@@ -14,6 +14,12 @@ resize = function(c)
 	awful.placement.centered(c, { honor_workarea = true })
 end
 
+-- Password prompts (zenity askpass, polkit-gnome): keep their natural
+-- size and center them; resize would blow them up to 60% of the screen.
+local function center_password_dialog(c)
+	awful.placement.centered(c, { honor_workarea = true })
+end
+
 -- GIMP moves its dialogs to the position saved in sessionrc right after
 -- map; recenter only during that initial window, not on later resizes.
 local gimp_placing = setmetatable({}, { __mode = "k" })
@@ -172,4 +178,15 @@ awful.rules.rules = {
 	{ rule = { class = "Throne", name = "url detected" }, properties = { floating = true }, callback = resize },
 	{ rule = { class = "Throne", name = "Edit" }, properties = { floating = true }, callback = resize },
 	{ rule = { class = "Throne", name = "Dialog" }, properties = { floating = true }, callback = resize },
+	-- Password prompts: zenity askpass and polkit-gnome ("Authenticate").
+	{
+		rule_any = { class = { "zenity", "Zenity" }, instance = { "zenity" } },
+		properties = { floating = true, sticky = true, above = true, focus = true },
+		callback = center_password_dialog,
+	},
+	{
+		rule = { name = "Authenticate" },
+		properties = { floating = true, sticky = true, above = true, focus = true },
+		callback = center_password_dialog,
+	},
 }

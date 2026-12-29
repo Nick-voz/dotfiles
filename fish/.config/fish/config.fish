@@ -15,6 +15,9 @@ if test (uname) = Linux
     # fish_add_path: universal state in the tracked fish_variables is
     # shared between the Linux and mac shells.
     contains ~/.local/bin $PATH; or set -gx PATH ~/.local/bin $PATH
+    # Graphical password prompt without a terminal (stow package scripts).
+    set -gx SUDO_ASKPASS $HOME/.local/bin/askpass
+    set -gx SSH_ASKPASS $HOME/.local/bin/askpass
 end
 export MANPAGER="nvim +Man! -c 'set nospell'"
 

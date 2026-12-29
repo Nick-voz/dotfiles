@@ -3,7 +3,8 @@
 - `.profile` — sourced by SDDM's Xsession before the WM; exports
   `TERMINAL=kitty` (consumed by `rc.lua` and tv channels, see
   `kitty/AGENTS.md`) and, on Linux, prepends `~/.local/bin` to PATH
-  (package `scripts`).
+  (package `scripts`) and exports `SUDO_ASKPASS`/`SSH_ASKPASS` to
+  `~/.local/bin/askpass`. `.xprofile` imports them into systemd/D-Bus.
 - `.config/mimeapps.list` — default applications.
 - `.local/share/applications/nvim.desktop` — shadows the packaged
   `nvim.desktop` (`Terminal=true` → relies on the caller's terminal)

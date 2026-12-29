@@ -58,3 +58,16 @@ into a symlink into the repo — same trap as `systemd/AGENTS.md`).
   (deliberately not `fish_add_path` — see `fish/AGENTS.md`); for the
   Linux GUI session `~/.profile` (package `xdg`) prepends it too. On
   the mac, Karabiner calls helpers by absolute path, not PATH.
+- `askpass`: zenity password dialog for `SUDO_ASKPASS`/`SSH_ASKPASS`;
+  the prompt (`$1`) goes into the title because `zenity --password`
+  has no `--text`. `/etc/sudo.conf` points `Path askpass` at
+  `/home/nik/.local/bin/askpass` — not in dotfiles; bootstrap appends
+  that line once (backup `/etc/sudo.conf.bak.askpass`). It makes plain
+  `sudo` without a TTY (opencode, GUI apps, systemd units) prompt even
+  without env; `sudo -A` forces the dialog. `SUDO_ASKPASS`/`SSH_ASKPASS`
+  are exported by fish and `~/.profile` and imported in `.xprofile`
+  (systemd/D-Bus). `SSH_ASKPASS_REQUIRE` is not set, so ssh in a
+  terminal still prompts there. Sudoers timestamps stay default:
+  without a TTY sudo keys the ticket by parent PID, and opencode's
+  fresh `bash -c` per call can prompt on every sudo command. Polkit is
+  a separate agent (`systemd/AGENTS.md`, `awesome/AGENTS.md`).

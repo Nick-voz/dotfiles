@@ -1,0 +1,4 @@
+#!/bin/sh
+# SUDO_ASKPASS/SSH_ASKPASS helper. $1 is the prompt from sudo/ssh;
+# zenity --password has no --text, so the prompt goes into the title.
+exec zenity --password --title="${1:-Authentication}" 2>/dev/null
