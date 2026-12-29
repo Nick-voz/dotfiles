@@ -19,6 +19,9 @@ Packages: `awesome`, `bash`, `clipcat`, `fish`, `fonts`, `gtk`,
 `pandoc`, `picom`, `scripts`, `ssh`, `systemd`, `tv`, `udiskie`, `xdg`,
 `xprofile`, `xremap`.
 
+`sddm/` is a source package, not stowed: deployed to
+`/usr/share/sddm/themes/silent/` with `sddm/install.sh` — `sddm/AGENTS.md`.
+
 `.stowrc` ignores `AGENTS.md` at package roots, so per-package instruction
 files are never stowed into `$HOME`. It also ignores `cli.json`
 (service-owned TUI settings, backup only — `opencode/AGENTS.md`),
