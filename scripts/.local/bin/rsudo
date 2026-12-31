@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# rsudo <host> <command...> — run a command via sudo on <host> over ssh,
+# taking the sudo password from the Vaultwarden automation profile.
+set -euo pipefail
+
+if [ "$#" -lt 2 ]; then
+    echo "usage: rsudo <host> <command...>" >&2
+    exit 2
+fi
+
+host="$1"
+shift
+cmd="$*"
+
+export PATH="$HOME/.local/bin:$PATH"
+export BITWARDENCLI_APPDATA_DIR="${BW_AUTOMATION_APPDATA_DIR:-$HOME/.config/bitwarden-cli-automation}"
+
+session_file="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/bw-automation-session"
+org_id="${BW_SSH_SUDO_ORG_ID:-4ffb1a85-1bf5-444c-913a-3ef2f4fec9cb}"
+item_name="ssh/$host"
+
+if [ ! -s "$session_file" ]; then
+    echo "rsudo: automation vault is locked; run bw-automation-unlock" >&2
+    exit 1
+fi
+
+session="$(cat "$session_file")"
+
+if ! items="$(bw list items --organizationid "$org_id" --search "$item_name" --session "$session" 2>/dev/null)"; then
+    echo "rsudo: cannot read vault (session expired?); run bw-automation-unlock" >&2
+    exit 1
+fi
+
+password="$(
+    printf '%s' "$items" |
+        jq -r --arg name "$item_name" '.[] | select(.name == $name) | .login.password' |
+        head -n1
+)"
+
+if [ -z "$password" ]; then
+    echo "rsudo: no vault item '$item_name'" >&2
+    exit 1
+fi
+
+printf '%s\n' "$password" | ssh -T "$host" "sudo -S -p '' -- $cmd"

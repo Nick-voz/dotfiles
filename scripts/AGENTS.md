@@ -62,6 +62,21 @@ into a symlink into the repo — same trap as `systemd/AGENTS.md`).
   (`hyperbox-bin`); sets `QT_SCALE_FACTOR=1.5` (override via
   `HYPERBOX_SCALE_FACTOR`) because Hyperbox's own `textSize` stops at
   1.125. D-Bus activation is redirected to it by package `xdg`.
+- `rsudo HOST COMMAND...`: `ssh -T HOST` + `sudo -S`; password comes from
+  Vaultwarden automation profile (`ssh/<host>` in org `homelab` /
+  collection `ssh-sudo`). Session key from
+  `$XDG_RUNTIME_DIR/bw-automation-session`; if missing run
+  `bw-automation-unlock`. Hosts with entries: `foundry`, `foundry-nik`,
+  `nextcloud`; `router`/`proxmox` are root over key, no sudo.
+  For opencode: sudo on servers goes through `rsudo`, never raw `ssh sudo`.
+- `bw-automation-unlock`: unlocks the Vaultwarden automation profile via
+  askpass and writes the session key to
+  `$XDG_RUNTIME_DIR/bw-automation-session` (tmpfs; gone after reboot).
+  CLI = official `@bitwarden/cli` 2026.11.2 via npm in `~/.local`
+  (pacman's 2026.2.0 is too old for Vaultwarden v2 encryption). Appdata:
+  `~/.config/bitwarden-cli-automation`; main profile default
+  `~/.config/Bitwarden CLI`. `rbw` was removed — v1.15.0 cannot log into
+  v2 accounts (hardcoded client version 2024.12.0).
 - `askpass`: zenity password dialog for `SUDO_ASKPASS`/`SSH_ASKPASS`;
   the prompt (`$1`) goes into the title because `zenity --password`
   has no `--text`. `/etc/sudo.conf` points `Path askpass` at

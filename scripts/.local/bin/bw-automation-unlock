@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Unlock the Vaultwarden automation profile and cache its session key in
+# $XDG_RUNTIME_DIR for this login session (tmpfs, gone after reboot).
+set -euo pipefail
+
+export PATH="$HOME/.local/bin:$PATH"
+export BITWARDENCLI_APPDATA_DIR="${BW_AUTOMATION_APPDATA_DIR:-$HOME/.config/bitwarden-cli-automation}"
+
+session_file="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/bw-automation-session"
+prompt="Vaultwarden automation: master password"
+
+if [ -n "${DISPLAY:-}" ] && [ -x "$HOME/.local/bin/askpass" ]; then
+    pw="$("$HOME/.local/bin/askpass" "$prompt")"
+else
+    read -rsp "$prompt: " pw
+    echo
+fi
+
+tmp="$(mktemp "${session_file}.XXXXXX")"
+chmod 600 "$tmp"
+if BW_PASSWORD="$pw" bw unlock --passwordenv BW_PASSWORD --raw >"$tmp" 2>/dev/null; then
+    mv "$tmp" "$session_file"
+    chmod 600 "$session_file"
+    echo "automation session unlocked"
+else
+    rm -f "$tmp"
+    echo "bw-automation-unlock: failed (wrong password or not logged in)" >&2
+    exit 1
+fi
