@@ -4,7 +4,7 @@ local wins = {
 	["3"] = {
 		[1] = "TelegramDesktop",
 		[2] = "discord",
-		[3] = "eu.betterbird.Betterbird",
+		[3] = "Hyperbox",
 		[4] = "zoom",
 	},
 	["6"] = {

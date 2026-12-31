@@ -1,5 +1,8 @@
 
 [Default Applications]
+# Default mail handler → Hyperbox.
+x-scheme-handler/mailto=email.hyperbox.Hyperbox.desktop
+x-scheme-handler/hyperbox=email.hyperbox.Hyperbox.desktop
 inode/directory=thunar.desktop
 application/x-gnome-saved-search=thunar.desktop
 # Text/code files → nvim in a new kitty window (see

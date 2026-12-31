@@ -14,6 +14,10 @@
   extensionless/unknown text. html/csv deliberately untouched (browser /
   LibreOffice stay default). After edits: re-stow +
   `update-desktop-database ~/.local/share/applications`.
+- `.local/share/dbus-1/services/email.hyperbox.Hyperbox.service` —
+  shadows Hyperbox's D-Bus activation so desktop/mailto launches go
+  through `~/.local/bin/hyperbox` (package `scripts`, sets
+  `QT_SCALE_FACTOR=1.5` for the UI).
 - `.config/user-dirs.dirs` — XDG user dirs.
 - `.config/environment.d/10-xdg.conf` — env for user services.
 

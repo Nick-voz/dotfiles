@@ -1,0 +1,5 @@
+#!/bin/sh
+# Hyperbox is QML whose textSize setting stops at 1.125; QT_SCALE_FACTOR
+# scales the whole interface. Override with HYPERBOX_SCALE_FACTOR if needed.
+exec env QT_SCALE_FACTOR="${HYPERBOX_SCALE_FACTOR:-${QT_SCALE_FACTOR:-1.5}}" \
+    /opt/hyperbox/AppRun "$@"

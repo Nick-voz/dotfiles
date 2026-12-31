@@ -80,7 +80,7 @@ awful.rules.rules = {
 		properties = { screen = 1, tag = "2" },
 	},
 	{
-		rule_any = { class = { "Telegram", "discord", "Mail", "eu.betterbird.Betterbird", "zoom" } },
+		rule_any = { class = { "Telegram", "discord", "Hyperbox", "zoom" } },
 		properties = { screen = 1, tag = "3" },
 	},
 	{ rule = { name = "Steam" }, properties = { screen = 1, tag = "4" } },

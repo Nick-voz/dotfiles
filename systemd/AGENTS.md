@@ -1,8 +1,8 @@
 # systemd — user units
 
 All user units live here (`~/.config/systemd/user/`): `clipcat`, `discord`,
-`firefox`, `input`, `menu`, `obsidian`, `picom`, `polkit-gnome`, `steam`,
-`superproductivity`, `telegram`, `throne`, `udisksie`, `xremap`,
+`firefox`, `hyperbox`, `input`, `menu`, `obsidian`, `picom`, `polkit-gnome`,
+`steam`, `superproductivity`, `telegram`, `throne`, `udisksie`, `xremap`,
 `epson-l130-test-print.service` + `.timer`, `nextcloud-sync@.service` +
 timers, and the targets `graphical-login.target` / `graphical-apps.target`.
 
@@ -44,7 +44,8 @@ No in-`rc.lua` autostart of system services; two phases:
   activated as a dependency (`Requires=` in the wrapper), never via
   `systemctl start` directly.
 - **GUI apps** (throne, telegram, discord, steam, superproductivity,
-  firefox, obsidian, menu, input): units `WantedBy=graphical-apps.target`,
+  firefox, obsidian, hyperbox, menu, input): units
+  `WantedBy=graphical-apps.target`,
   started by a hook at the end of `rc.lua` (package `awesome`) so they
   never race WM init (cursor theme, EWMH, tray).
 
@@ -104,6 +105,19 @@ account for 10 minutes; reset with `faillock --user nik --reset`.
   `throne.service` starts, so a one-shot check fails the boot race and
   floods the journal with `Failed to start Discord` while `RestartSec`
   retries.
+
+## hyperbox
+
+- `hyperbox.service` starts the client with its window via
+  `~/.local/bin/hyperbox` (wrapper package `scripts` sets
+  `QT_SCALE_FACTOR=1.5`; D-Bus activation is redirected there by package
+  `xdg`). AUR `hyperbox-bin`, mail/settings in `~/.hyperbox`.
+- The account password is in the GNOME keyring default alias, which now
+  points to `login`: `pam_gnome_keyring` at SDDM login unlocks it with
+  the user's login password, so Hyperbox does not ask again. Keep the
+  secret in `login.keyring`; the old `Default.keyring` is empty.
+- Replaces Betterbird (`betterbird-bin` removed); its `~/.thunderbird`
+  data is kept temporarily.
 
 ## epson-l130-test-print
 

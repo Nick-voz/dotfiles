@@ -58,6 +58,10 @@ into a symlink into the repo — same trap as `systemd/AGENTS.md`).
   (deliberately not `fish_add_path` — see `fish/AGENTS.md`); for the
   Linux GUI session `~/.profile` (package `xdg`) prepends it too. On
   the mac, Karabiner calls helpers by absolute path, not PATH.
+- `hyperbox`: launcher wrapper for `/opt/hyperbox/AppRun`
+  (`hyperbox-bin`); sets `QT_SCALE_FACTOR=1.5` (override via
+  `HYPERBOX_SCALE_FACTOR`) because Hyperbox's own `textSize` stops at
+  1.125. D-Bus activation is redirected to it by package `xdg`.
 - `askpass`: zenity password dialog for `SUDO_ASKPASS`/`SSH_ASKPASS`;
   the prompt (`$1`) goes into the title because `zenity --password`
   has no `--text`. `/etc/sudo.conf` points `Path askpass` at

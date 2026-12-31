@@ -1,0 +1,14 @@
+[Unit]
+Description=Hyperbox
+After=graphical-session.target
+PartOf=graphical-session.target
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/home/nik/.local/bin/hyperbox
+Restart=always
+RestartSec=100ms
+TimeoutStopSec=5s
+
+[Install]
+WantedBy=graphical-apps.target
