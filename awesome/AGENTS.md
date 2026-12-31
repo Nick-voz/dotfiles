@@ -95,12 +95,16 @@ color pickers) are in-window and never managed.
 
 ## Password dialogs
 
-`rules.lua` keeps zenity (askpass) and polkit-gnome's "Authenticate"
-dialog floating, sticky, above and focused, with
-`center_password_dialog` centering only their natural size — `resize`
-(60% of the screen) is too big for a password prompt. Without a rule
-`lxqt-openssh-askpass` tiled fullscreen; zenity and polkit-gnome used
-their natural size but are pinned for consistent placement.
+`rules.lua` keeps zenity (askpass), polkit-gnome's "Authenticate" and
+pinentry (pinentry-gnome3 maps as class `Gcr-prompter`) floating,
+sticky, above and focused, with `center_password_dialog` centering only
+their natural size — `resize` (60% of the screen) is too big for a
+password prompt. Password prompts are also marked in `centered_prompts`
+and re-centered on `property::geometry`, so a prompt that grows after
+the first attempt (pinentry error line / 2FA field) stays centered.
+Without a rule `lxqt-openssh-askpass` tiled fullscreen; zenity and
+polkit-gnome used their natural size but are pinned for consistent
+placement.
 
 ## Notifications
 
