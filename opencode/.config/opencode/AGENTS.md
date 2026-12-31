@@ -86,3 +86,8 @@ Project `AGENTS.md` rules override this section; explicit project bans
   `eza`, `jq`, `fzf`, `rename`; `tldr` (tealdeer) needs one-time
   `tldr --update` before use. Toolchains: python3, node/npm,
   gcc/make/cmake, cargo/rustc.
+- Remote sudo: `rsudo HOST 'cmd'` takes the sudo password from the
+  Vaultwarden automation profile (scoped to `homelab/ssh-sudo`); if
+  locked run `bw-automation-unlock` (askpass dialog, key in tmpfs).
+  Never raw `ssh HOST sudo`; details/host onboarding —
+  `~/dotfiles/scripts/AGENTS.md`.

@@ -64,19 +64,30 @@ into a symlink into the repo — same trap as `systemd/AGENTS.md`).
   1.125. D-Bus activation is redirected to it by package `xdg`.
 - `rsudo HOST COMMAND...`: `ssh -T HOST` + `sudo -S`; password comes from
   Vaultwarden automation profile (`ssh/<host>` in org `homelab` /
-  collection `ssh-sudo`). Session key from
-  `$XDG_RUNTIME_DIR/bw-automation-session`; if missing run
-  `bw-automation-unlock`. Hosts with entries: `foundry`, `foundry-nik`,
+  collection `ssh-sudo`). Hosts with entries: `foundry`, `foundry-nik`,
   `nextcloud`; `router`/`proxmox` are root over key, no sudo.
-  For opencode: sudo on servers goes through `rsudo`, never raw `ssh sudo`.
+  For opencode: sudo on servers goes through `rsudo`, never raw
+  `ssh HOST sudo`.
+  - Session missing/expired (`rsudo` says locked): run
+    `bw-automation-unlock`; askpass asks for the automation master
+    password, key goes to `$XDG_RUNTIME_DIR/bw-automation-session`.
+  - Syntax: `rsudo HOST 'cmd'`; password stays out of argv/ps/history.
+  - Add a host: add the alias in package `ssh` and a login item
+    `ssh/<host>` (username = remote sudo user, password = sudo
+    password) to `homelab` / `ssh-sudo`; automation sees only that
+    collection.
 - `bw-automation-unlock`: unlocks the Vaultwarden automation profile via
   askpass and writes the session key to
   `$XDG_RUNTIME_DIR/bw-automation-session` (tmpfs; gone after reboot).
   CLI = official `@bitwarden/cli` 2026.11.2 via npm in `~/.local`
   (pacman's 2026.2.0 is too old for Vaultwarden v2 encryption). Appdata:
-  `~/.config/bitwarden-cli-automation`; main profile default
-  `~/.config/Bitwarden CLI`. `rbw` was removed — v1.15.0 cannot log into
-  v2 accounts (hardcoded client version 2024.12.0).
+  `~/.config/bitwarden-cli-automation` (server
+  `https://vault.misc.nikvoz.ru`, read-only `ssh-sudo`); main profile
+  default `~/.config/Bitwarden CLI`. Profile repair (if logged out):
+  set `BITWARDENCLI_APPDATA_DIR=$HOME/.config/bitwarden-cli-automation`,
+  run `bw config server https://vault.misc.nikvoz.ru`, then `bw login`.
+  `rbw` was removed — v1.15.0 cannot log into v2 accounts (hardcoded
+  client version 2024.12.0).
 - `askpass`: zenity password dialog for `SUDO_ASKPASS`/`SSH_ASKPASS`;
   the prompt (`$1`) goes into the title because `zenity --password`
   has no `--text`. `/etc/sudo.conf` points `Path askpass` at
