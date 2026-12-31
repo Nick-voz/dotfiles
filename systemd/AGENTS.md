@@ -76,23 +76,28 @@ account for 10 minutes; reset with `faillock --user nik --reset`.
 
 ## throne
 
-- Must run fully elevated (`ExecStart=sudo -n ...`): unprivileged it tries to
-  raise the core itself (`chown root:root` + `chmod u+s` on `ThroneCore`),
-  then the core goes silent — no `Core Has Successfully Connected` handshake,
-  no `throne-tun`. Don't drop sudo.
-- The tree is therefore uid 0 and `systemctl --user` cannot signal it
-  (`EPERM`, `Failed to kill control group`), so it cannot clean up after
-  itself: the unit reaps its own leftovers with
-  `sudo -n pkill -9 -x -f <exact path>` in `ExecStartPre`/`ExecStopPost`,
-  allowed by `/etc/sudoers.d/throne-restart` (exact args — a trailing `*`
-  would let root kill any process).
-- The existing `NOPASSWD` rule for the Throne binary and its
-  `Defaults!.../Throne env_keep+="XCURSOR_THEME XCURSOR_SIZE"` must stay:
-  `ExecStart` and the cursor theme need them.
+- Installed from AUR `throne-bin` (1.5.0+, `ExecStart=/usr/bin/throne`),
+  config lives in `~/.config/Throne/config/`. Earlier 1.2.4 was a manual
+  tree in `~/Desktop/Throne` launched as root; that tree and its sudoers
+  entries were removed after the migration.
+- 1.5.0+ must run as the normal user, never via `sudo` (it refuses root
+  and only the core needs privileges). Tun mode needs `/opt/Throne/ThroneCore`
+  owned by root with the SUID bit (`chown root:root` + `chmod u+s`), or the
+  five capabilities from the Throne docs. The GUI can set SUID itself via
+  `pkexec`; package upgrades replace the binary without SUID, so re-apply.
+- A package install also ships system units `throne.service` /
+  `throne-web.service` (headless), separate from this user unit; they are not
+  enabled.
 - Traps: `config/logs/throne.log` is buffered and only flushes on exit —
   never judge startup by tailing it; `throne-tun` exists only while Tun Mode
   is enabled in the app's UI, which is what `discord.service`'s
   `ExecStartPre` gates on.
+- SMTP bypass: the VPN node kills TLS on ports 25/465/587, so the active
+  routing profile (`Default`, live DB `~/.config/Throne/config/throne.db`)
+  has a rule `SMTP direct`: TCP 25,465,587 -> Direct. It is not inside the
+  subscription profiles, so re-importing/updating them does not remove it.
+  `port_json` is a JSON array of strings; numbers make the rule match all
+  traffic. The UI route editor shows/edits the same rule.
 - discord additionally waits for `throne-tun` via `ExecStartPre` +
   `Wants=throne.service` (start ordering only, no stop propagation). The gate
   polls (`timeout 60` + 0.5s loop): `throne-tun` goes `connected` ~2s after
