@@ -146,11 +146,15 @@ actions ignore it.
   INBOX_PROJECT`); `sp-edit.sh <id>` opens `$EDITOR` on a marked-up file
   (`# Title` one line, `# Notes` the rest) and writes both back with
   `sp edit`. `sp-request.sh` guards the placeholder ids before queueing
-  so no window flashes. Both end with `menu --send sp-reopen.sh`.
+  so no window flashes, and skips while an `sp-edit.sh` is already
+  running (a second ctrl+e would otherwise queue another editor request
+  that reopens right after the first exits). Both end with
+  `menu --send sp-reopen.sh`.
 - `ctrl-x` actions (unbound, picker only): "Move to project" →
   nested `tv sp-projects`; "Add tag" → nested `tv sp-tags`. The pickers
   print the id (field 0 of the row) on enter; scripts take `cut -f1`.
-- preview = `sp show ID`; the channel hides its status bar.
+- preview = `sp show ID`, in the side-by-side (`layout = "landscape"`)
+  panel; the channel hides its status bar.
 - No timers, time logging, estimates or repeats — deliberately absent
   (see `scripts/AGENTS.md` for `sp`).
 - Deliberately absent from tv: full delete (`sp delete`), removing a tag,

@@ -15,8 +15,8 @@ command = "\"$HOME/.config/television/scripts/sp-preview.sh\" '{split:\\t:0}'"
 shell = "bash"
 
 [ui]
-layout = "portrait"
-preview_panel = { size = 40 }
+layout = "landscape"
+preview_panel = { size = 45 }
 
 [ui.status_bar]
 hidden = true
