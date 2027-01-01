@@ -78,6 +78,9 @@ globalkeys = gears.table.join(
 	awful.key({ MODKEY }, "p", function()
 		require("menu").open("tv power")
 	end, { description = "power menu", group = "launcher" }),
+	awful.key({ MODKEY }, "t", function()
+		require("menu").open("$HOME/.config/television/scripts/sp-reopen.sh")
+	end, { description = "tasks (Super Productivity)", group = "launcher" }),
 
 	awful.key({ MODKEY, ALT }, "space", function()
 		awful.layout.inc(1)

@@ -119,11 +119,12 @@ actions, not list rows, so a job and an action never sit side by side.
 
 ## Tasks channel (sp)
 
-`tv sp` (also `tv menu` → Tasks → `sp-reopen.sh`) lists Super Productivity
-tasks through `~/.local/bin/sp` (package `scripts`; the menu window PATH
-has no `~/.local/bin`, so the scripts call it by absolute path). The app's
-Local REST API must be enabled (Settings → Misc); when it is off the list
-shows an `error` row and actions ignore it.
+`tv sp` (also `Mod4+t` → `menu.open` of `sp-reopen.sh`; it is not a menu
+entry) lists Super Productivity tasks through `~/.local/bin/sp` (package
+`scripts`; the menu window PATH has no `~/.local/bin`, so the scripts
+call it by absolute path). The app's Local REST API must be enabled
+(Settings → Misc); when it is off the list shows an `error` row and
+actions ignore it.
 
 - Sources are a state file `${XDG_CACHE_HOME:-~/.cache}/tv-sp/source`
   (`inbox|today|all|done`, default inbox), not tv's own `cycle_sources`:
