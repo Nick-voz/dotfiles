@@ -47,36 +47,20 @@ vaults, run `link.sh` on each vault dir.
 - Homepage plugin opens `base/Home page` in every vault; each vault has
   its own file at that path.
 
-## macOS migration — DONE 2026-11-10
+## macOS sync
 
-Context: 2026-11-10 the Linux `~/obsidian` was split into
-`~/obsidian` (IT/study) + `~/obsidian-dnd` (D&D). Linux and the Mac are
-both done: `~/obsidian` + `~/obsidian-dnd` exist on the Mac, vaults
-opened, sync verified against `/obsidian` (109 files) and
-`/obsidian-dnd` (237) — sets match exactly, no `.obsidian` in cloud.
-
-Final Mac state:
-
-- Sync: launchd `com.nikitavozisow.nextcloud-update` (60 s interval),
-  three `nextcloudcmd` runs: `~/obsidian` ↔ `/obsidian`,
-  `~/obsidian-dnd` ↔ `/obsidian-dnd`, `~/Documents` ↔ `/Documents`.
-  Credentials inline in the plist (per-machine, not in this repo).
-- Excludes: this nextcloudcmd's `--exclude` patterns silently match
-  nothing — the plist uses `--exclude-anchored` with
-  `~/.config/nextcloud_ignore` (`.obsidian` variants + `.DS_Store`).
-- Gotcha: a `.sync_*.db` journal that once tracked `.obsidian` can
-  resurrect empty `.obsidian/` collections on the server; reset the
-  local journal after excluding if the server had config entries.
-- Canon de-conflicted: old Mac settings were kept outside the sync tree
-  during burn-in; vault `.obsidian` dirs hold only `link.sh` symlinks +
-  per-vault real files (workspace, bookmarks...).
-- Server config pollution (`.obsidian` uploaded from old Mac setup) was
-  purged via WebDAV.
-
-Burn-in complete 2027-01-01: visual smoke (dataview renders, wikilinks,
-one `attachments/` image) passed in the app. `vault-split-plan.md` and
-the Linux `~/obsidian-backup-2026-11-10/` backup are gone; remove the
-Mac `~/obsidian-pre-canon-2026-11-10/` backup on the Mac when reachable.
+- launchd `com.nikitavozisow.nextcloud-update` (60 s interval) runs
+  `nextcloudcmd` for `~/obsidian` ↔ `/obsidian`, `~/obsidian-dnd` ↔
+  `/obsidian-dnd`, and `~/Documents` ↔ `/Documents`; credentials inline
+  in the plist (per-machine, not in this repo).
+- `--exclude` patterns silently match nothing on this nextcloudcmd: the
+  plist uses `--exclude-anchored` with `~/.config/nextcloud_ignore`
+  (`.obsidian` variants + `.DS_Store`).
+- A `.sync_*.db` journal that once tracked `.obsidian` can resurrect
+  empty `.obsidian/` collections on the server; reset the local journal
+  after excluding if the server had config entries.
+- Vault `.obsidian` dirs hold only `link.sh` symlinks + per-vault real
+  files (workspace, bookmarks...).
 
 Rules: never move files between vault folders or rename skeleton dirs
 (relative links + settings depend on them); never share mutable
