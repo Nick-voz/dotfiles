@@ -116,8 +116,7 @@ account for 10 minutes; reset with `faillock --user nik --reset`.
   points to `login`: `pam_gnome_keyring` at SDDM login unlocks it with
   the user's login password, so Hyperbox does not ask again. Keep the
   secret in `login.keyring`; the old `Default.keyring` is empty.
-- Replaces Betterbird (`betterbird-bin` removed); its `~/.thunderbird`
-  data is kept temporarily.
+- Replaces Betterbird (`betterbird-bin` and `~/.thunderbird` removed).
 
 ## epson-l130-test-print
 
