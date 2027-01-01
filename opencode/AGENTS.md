@@ -4,7 +4,9 @@
 
 - `opencode.json` — server config: default model and agent model tiers
   (root default DeepSeek V4.1 Flash at `high` reasoning; `plan` and the
-  `planner` subagent DeepSeek V4 Pro; `explore` the cheap Muse Ember);
+  `planner` subagent DeepSeek V4 Pro; `explore` the cheap Muse Ember;
+  `vision` subagent Gemini 4 Argon for image input/OCR, with edit, shell,
+  and subagent denied);
   permission rules (V2 `permissions` list; shell patterns end in ` *`
   so they match the bare command too; git status/diff/log, ls/pwd are
   `allow`; git push/commit/add are `ask`; the base policy already
@@ -42,8 +44,8 @@
   `~/.firefox-devtools-mcp/` — log in once per site (e.g. Moodle);
   cookies and saved logins survive restarts. It is isolated from the
   everyday profile by design; passwords are never readable by the agent.
-- `AGENTS.md` — global instructions: model tiers, subagent-delegation
-  rules and the
+- `AGENTS.md` — global instructions: model tiers, Plan-mode skill
+  loading, subagent-delegation rules and the
   verified tool inventory (topdf/pandoc+eisvogel, poppler/qpdf/gs,
   silicon, ImageMagick/GIMP, diagrams d2+graphviz, LibreOffice headless,
   archive and
@@ -52,6 +54,25 @@
   everywhere, watches it, applies edits live.
   Not ignored by `.stowrc` — its pattern is anchored to the package root,
   so only `opencode/AGENTS.md` itself stays unstowed.
+- `skills/plan-dialogue/` — local (not vendored) interactive planning
+  protocol: one focused question per message, explicit assumptions ledger,
+  progressive depth L0-L3 (frame → approach → aspects → stages), replies
+  scoped to the current topic, full staged plan only at final
+  confirmation. All replies use ASD-STE100 Simplified Technical English
+  style and can load the `asd-ste100` skill for dictionary checks.
+  For images, the skill sends absolute paths to the `vision` subagent
+  because the text-only planning model cannot see attachments. It also
+  requires checking documentation, manuals, specs, or relevant articles
+  (with cited source) for version-dependent facts; other research stays
+  optional at the agent's discretion.
+  Global `AGENTS.md` tells Plan mode to load it explicitly.
+  Experimental while the built-in `plan` prompt stays untouched (its base
+  prompt still pushes terse replies).
+- `skills/superproductivity/` — local skill teaching the agent to manage
+  tasks through the `sp` CLI (package `scripts`, Local REST API of the
+  Super Productivity desktop app): commands, dates, subtasks, limits
+  (no timers/time logging, no estimates, no repeats) and error handling.
+  The matching tv channel is documented in `tv/AGENTS.md`.
 - `skills/beamer/` — vendored Beamer LaTeX slide skill from
   <https://github.com/Noi1r/beamer-skill> (the `beamer/` dir). OpenCode
   auto-discovers skills at `~/.config/opencode/skills/<id>/SKILL.md`.

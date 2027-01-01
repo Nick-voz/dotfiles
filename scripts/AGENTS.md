@@ -7,6 +7,14 @@ into a symlink into the repo — same trap as `systemd/AGENTS.md`).
 
 - `topdf FILE [key=value ...] [-- raw-args]`: markdown → PDF via
   pandoc/eisvogel/xelatex.
+- `sp`: Super Productivity CLI over the desktop app's Local REST API
+  (`127.0.0.1:3876`, Bearer token read from the snap profile's
+  `local-rest-api-token`; `SP_API_TOKEN`/`SP_API_URL` override). Python 3
+  stdlib, one file; subcommands `list/show/projects/tags` + `add/edit/
+  done/undone/toggle/archive/restore/delete`, `--json` for raw entities,
+  default output `id<TAB>title  [project]`. No timers/time logging,
+  estimates or repeats. Used by the `tv` `sp` channel and the OpenCode
+  `superproductivity` skill; the API must be enabled in Settings → Misc.
 - `screenshot [-s]`: timestamped PNG into `~/Documents/screenshots` +
   clipboard; `sh` by design (invoked from Karabiner `shell_command` on
   the mac). Linux branch = `scrot`/`scrot -s` + `clipcatctl` (mirrors

@@ -1,0 +1,78 @@
+[metadata]
+name = "sp"
+description = "Super Productivity tasks: ctrl-s cycles Inbox/Today/All/Done; enter opens, space toggles done, ctrl-n adds, ctrl-e edits title+notes, ctrl-d archives, ctrl-x moves/tags"
+requirements = ["sp", "tv", "xdg-open", "jq"]
+
+[source]
+command = "$HOME/.config/television/scripts/sp-list.sh"
+display = "{split:\\t:1}"
+output = "{split:\\t:0}"
+no_sort = true
+frecency = false
+
+[preview]
+command = "\"$HOME/.config/television/scripts/sp-preview.sh\" '{split:\\t:0}'"
+shell = "bash"
+
+[ui]
+layout = "portrait"
+preview_panel = { size = 40 }
+
+[ui.status_bar]
+hidden = true
+
+[keybindings]
+enter = "actions:open"
+space = ["actions:toggle", "reload_source"]
+ctrl-n = "actions:add"
+ctrl-e = "actions:edit"
+ctrl-d = ["actions:archive", "reload_source"]
+ctrl-s = "actions:cycle-source"
+
+[actions.open]
+description = "Open in Super Productivity"
+command = "\"$HOME/.config/television/scripts/sp-open.sh\" '{split:\\t:0}'"
+shell = "bash"
+mode = "fork"
+
+[actions.toggle]
+description = "Toggle done"
+command = "\"$HOME/.config/television/scripts/sp-toggle.sh\" '{split:\\t:0}'"
+shell = "bash"
+mode = "fork"
+
+[actions.add]
+description = "Add task to Inbox"
+command = "\"$HOME/.config/awesome/scripts/menu\" --class input --send \"$HOME/.config/television/scripts/sp-add.sh\""
+shell = "bash"
+mode = "execute"
+
+[actions.edit]
+description = "Edit title and notes"
+command = "\"$HOME/.config/television/scripts/sp-request.sh\" edit '{split:\\t:0}'"
+shell = "bash"
+mode = "execute"
+
+[actions.archive]
+description = "Archive task"
+command = "\"$HOME/.config/television/scripts/sp-archive.sh\" '{split:\\t:0}'"
+shell = "bash"
+mode = "fork"
+
+[actions.cycle-source]
+description = "Cycle source: Inbox -> Today -> All -> Done"
+command = "$HOME/.config/television/scripts/sp-source-cycle.sh"
+shell = "bash"
+mode = "execute"
+
+[actions.move-project]
+description = "Move to project"
+command = "\"$HOME/.config/television/scripts/sp-move.sh\" '{split:\\t:0}'"
+shell = "bash"
+mode = "execute"
+
+[actions.add-tag]
+description = "Add tag"
+command = "\"$HOME/.config/television/scripts/sp-tag-add.sh\" '{split:\\t:0}'"
+shell = "bash"
+mode = "execute"

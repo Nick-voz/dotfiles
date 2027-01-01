@@ -20,8 +20,8 @@ the `web-search.sh` helper, launched from `tv menu`. Translate is the
 The channels that run *in* the menu window — `menu`, `apps`, `bookmarks`
 and `power` (the `Mod4` hotkeys go through `menu.open`), plus the steps
 `menu` chains into it with `--send` and the ones the helper scripts run
-there (`brightness`, `clipboard`, `media`, `printer`, `web-search`, `translate`,
-`dirs-config`, `files-obsidian`) — all set
+there (`brightness`, `clipboard`, `media`, `printer`, `sp`, `sp-projects`,
+`sp-tags`, `web-search`, `translate`, `dirs-config`, `files-obsidian`) — all set
 `[ui.status_bar] hidden = true`, because that
 bottom line is nothing but hints (`CHANNEL menu | Remote Control: ctrl-t •
 Actions: ctrl-x • Help: ctrl-h | v0.15.9`) and `hidden` is the only way to
@@ -116,6 +116,44 @@ actions, not list rows, so a job and an action never sit side by side.
   on the printer — hold the paper-feed button ~3 s), EWR waste counter
   (`~/Documents/printer-tests/ewr-1.6.2/ewr --model L130 --status
   --no-update` from a terminal), system-config-printer, CUPS web.
+
+## Tasks channel (sp)
+
+`tv sp` (also `tv menu` → Tasks → `sp-reopen.sh`) lists Super Productivity
+tasks through `~/.local/bin/sp` (package `scripts`; the menu window PATH
+has no `~/.local/bin`, so the scripts call it by absolute path). The app's
+Local REST API must be enabled (Settings → Misc); when it is off the list
+shows an `error` row and actions ignore it.
+
+- Sources are a state file `${XDG_CACHE_HOME:-~/.cache}/tv-sp/source`
+  (`inbox|today|all|done`, default inbox), not tv's own `cycle_sources`:
+  `ctrl-s` runs `sp-source-cycle.sh` (writes the next source, then
+  `exec sp-reopen.sh` = `tv sp --input-header "Tasks · <src>"`). The state
+  survives every re-exec into the channel, so add/edit return to the same
+  source; `sp-list.sh` reads it.
+- Rows: `id<TAB>title  [project]`, no sort/frecency (Super Productivity
+  order). Placeholder rows `empty<TAB>…` and `error<TAB>…` are guarded in
+  every action script (`id` is one of `empty`/`error`).
+- Keys: enter = open in the app (`superproductivity://open-task?id=…`,
+  scheme is registered to the snap desktop entry), space = toggle done,
+  ctrl-n = add, ctrl-e = edit, ctrl-d = archive, ctrl-s = cycle source.
+  `space` and `ctrl-d` are `[actions:…, reload_source]` with `fork` like
+  the clipboard remove; `enter` is `fork` (no data change).
+- Add (`ctrl-n`) and edit (`ctrl-e`) run in the **input window**
+  (`menu --class input --send`): `sp-add.sh` prompts one title
+  (`read -e`) and adds to Inbox (`sp add --plain --project
+  INBOX_PROJECT`); `sp-edit.sh <id>` opens `$EDITOR` on a marked-up file
+  (`# Title` one line, `# Notes` the rest) and writes both back with
+  `sp edit`. `sp-request.sh` guards the placeholder ids before queueing
+  so no window flashes. Both end with `menu --send sp-reopen.sh`.
+- `ctrl-x` actions (unbound, picker only): "Move to project" →
+  nested `tv sp-projects`; "Add tag" → nested `tv sp-tags`. The pickers
+  print the id (field 0 of the row) on enter; scripts take `cut -f1`.
+- preview = `sp show ID`; the channel hides its status bar.
+- No timers, time logging, estimates or repeats — deliberately absent
+  (see `scripts/AGENTS.md` for `sp`).
+- Deliberately absent from tv: full delete (`sp delete`), removing a tag,
+  setting due dates/deadlines, subtasks.
 
 ## Clipboard channel
 

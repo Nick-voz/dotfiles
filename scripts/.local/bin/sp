@@ -1,0 +1,447 @@
+#!/usr/bin/env python3
+"""sp — Super Productivity CLI over the desktop app's Local REST API.
+
+Reads the Bearer token from SP_API_TOKEN or local-rest-api-token (snap/XDG);
+no external dependencies. Default output is tab-separated rows with the id
+first; --json prints the raw API entity for scripts and agents.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import http.client
+import json
+import os
+import sys
+import urllib.parse
+
+DEFAULT_URL = "http://127.0.0.1:3876"
+INBOX = "INBOX_PROJECT"
+TOKEN_FILE = "local-rest-api-token"
+
+
+def token_paths() -> list[str]:
+    paths = []
+    if os.environ.get("SP_API_TOKEN_FILE"):
+        paths.append(os.environ["SP_API_TOKEN_FILE"])
+    home = os.path.expanduser("~")
+    paths.append(os.path.join(
+        home, "snap/superproductivity/common/.config/superProductivity", TOKEN_FILE))
+    paths.append(os.path.join(
+        home, ".config/superProductivity", TOKEN_FILE))
+    return paths
+
+
+def load_token() -> str:
+    env = os.environ.get("SP_API_TOKEN")
+    if env:
+        return env.strip()
+    for p in token_paths():
+        try:
+            with open(p, encoding="utf-8") as fh:
+                tok = fh.read().strip()
+            if tok:
+                return tok
+        except OSError:
+            continue
+    raise SpError(
+        "no API token — enable Settings → Misc → Local REST API in Super Productivity",
+        4)
+
+
+class SpError(Exception):
+    def __init__(self, msg: str, code: int = 1):
+        super().__init__(msg)
+        self.msg = msg
+        self.code = code
+
+
+class Api:
+    def __init__(self, base_url: str | None = None):
+        self.base_url = (base_url or os.environ.get("SP_API_URL") or DEFAULT_URL).rstrip("/")
+        u = urllib.parse.urlsplit(self.base_url)
+        if u.scheme not in ("http", "https"):
+            raise SpError(f"bad SP_API_URL: {self.base_url}", 4)
+        self.scheme = u.scheme
+        self.host = u.hostname or "127.0.0.1"
+        self.port = u.port or (443 if self.scheme == "https" else 80)
+        self.prefix = u.path.rstrip("/")
+        self._token: str | None = None
+
+    def token(self) -> str:
+        if self._token is None:
+            self._token = load_token()
+        return self._token
+
+    def call(self, method: str, path: str, body=None, query=None) -> object:
+        url = self.prefix + path
+        if query:
+            q = urllib.parse.urlencode({k: v for k, v in query.items() if v is not None})
+            if q:
+                url += "?" + q
+        headers = {"Accept": "application/json"}
+        data = None
+        if body is not None:
+            data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+            headers["Content-Type"] = "application/json"
+        if path != "/health":
+            headers["Authorization"] = "Bearer " + self.token()
+        conn_cls = http.client.HTTPSConnection if self.scheme == "https" else http.client.HTTPConnection
+        conn = conn_cls(self.host, self.port, timeout=15)
+        try:
+            conn.request(method, url, body=data, headers=headers)
+            resp = conn.getresponse()
+            raw = resp.read()
+        except (ConnectionRefusedError, OSError) as exc:
+            raise SpError(
+                f"cannot reach Super Productivity at {self.base_url} "
+                f"(enable Settings → Misc → Local REST API): {exc}", 2) from exc
+        finally:
+            conn.close()
+        try:
+            payload = json.loads(raw.decode("utf-8"))
+        except ValueError:
+            raise SpError(f"unexpected response ({resp.status}): {raw[:200]!r}", 1)
+        if resp.status == 401:
+            raise SpError(
+                "unauthorized — the Local REST API token is stale; "
+                "regenerate it in Settings → Misc → Access Token", 3)
+        if not payload.get("ok"):
+            err = payload.get("error") or {}
+            raise SpError(f"{err.get('code', 'ERROR')}: {err.get('message', 'request failed')}", 1)
+        return payload.get("data")
+
+    # --- helpers ---
+    def tasks(self, **query) -> list[dict]:
+        return self.call("GET", "/tasks", query=query) or []
+
+    def task(self, tid: str) -> dict:
+        return self.call("GET", f"/tasks/{urllib.parse.quote(tid)}")
+
+    def projects(self) -> list[dict]:
+        return self.call("GET", "/projects") or []
+
+    def tags(self) -> list[dict]:
+        return self.call("GET", "/tags") or []
+
+    def status(self) -> dict:
+        return self.call("GET", "/status") or {}
+
+    def today(self) -> str:
+        s = self.status()
+        t = s.get("todayStr")
+        if t:
+            return t
+        return dt.date.today().isoformat()
+
+    def patch(self, tid: str, fields: dict) -> dict:
+        return self.call("PATCH", f"/tasks/{urllib.parse.quote(tid)}", body=fields)
+
+    def create(self, fields: dict) -> dict:
+        return self.call("POST", "/tasks", body=fields)
+
+    def delete(self, tid: str) -> object:
+        return self.call("DELETE", f"/tasks/{urllib.parse.quote(tid)}")
+
+    def archive(self, tid: str) -> object:
+        return self.call("POST", f"/tasks/{urllib.parse.quote(tid)}/archive")
+
+    def restore(self, tid: str) -> object:
+        return self.call("POST", f"/tasks/{urllib.parse.quote(tid)}/restore")
+
+
+def ms_to_day(ms) -> str:
+    if not ms:
+        return ""
+    return dt.datetime.fromtimestamp(ms / 1000).date().isoformat()
+
+
+def name_map(items: list[dict]) -> dict[str, str]:
+    return {i["id"]: i.get("title", i["id"]) for i in items}
+
+
+def fmt_task(task: dict, proj_names: dict[str, str]) -> str:
+    title = task.get("title", "")
+    pid = task.get("projectId") or ""
+    project = proj_names.get(pid, pid)
+    marker = ""
+    if task.get("isDone"):
+        marker = "  [x]"
+    return f"{task['id']}\t{title}{marker}  [{project}]"
+
+
+def emit_json(data) -> None:
+    print(json.dumps(data, ensure_ascii=False, indent=2))
+
+
+def cmd_list(api: Api, args) -> int:
+    if args.archived:
+        raw = api.tasks(source="archived", includeDone=True)
+    elif args.today:
+        raw = api.tasks(tagId="TODAY")
+    elif args.inbox:
+        raw = api.tasks(projectId=INBOX)
+    elif args.done:
+        raw = api.tasks(includeDone=True)
+    else:
+        raw = api.tasks()
+    if args.query:
+        raw = [t for t in raw if args.query.lower() in t.get("title", "").lower()]
+    if args.project:
+        raw = [t for t in raw if t.get("projectId") == args.project]
+    if args.tag:
+        raw = [t for t in raw if args.tag in (t.get("tagIds") or [])]
+    if args.done:
+        today = api.today()
+        raw = [t for t in raw if t.get("isDone") and ms_to_day(t.get("doneOn")) == today]
+    if not (args.done or args.archived):
+        raw = [t for t in raw if not t.get("isDone")]
+    if not args.include_subtasks:
+        raw = [t for t in raw if not t.get("parentId")]
+    if args.json:
+        emit_json(raw)
+        return 0
+    projects = api.projects()
+    pmap = name_map(projects)
+    for t in raw:
+        print(fmt_task(t, pmap))
+    return 0
+
+
+def cmd_show(api: Api, args) -> int:
+    t = api.task(args.id)
+    if args.json:
+        emit_json(t)
+        return 0
+    pmap = name_map(api.projects())
+    tmap = name_map(api.tags())
+    print(t.get("title", ""))
+    print(f"  id: {t.get('id')}")
+    print(f"  project: {pmap.get(t.get('projectId'), t.get('projectId') or '—')}")
+    if t.get("tagIds"):
+        print("  tags: " + ", ".join(tmap.get(x, x) for x in t["tagIds"]))
+    if t.get("dueDay"):
+        print(f"  due: {t['dueDay']}")
+    elif t.get("dueWithTime"):
+        print(f"  due: {ms_to_day(t['dueWithTime'])}")
+    if t.get("deadlineDay"):
+        print(f"  deadline: {t['deadlineDay']}")
+    if t.get("isDone"):
+        print("  done: yes")
+    if t.get("notes"):
+        print("\nnotes:\n" + t["notes"])
+    if t.get("subTaskIds"):
+        print("subtasks:")
+        for cid in t["subTaskIds"]:
+            try:
+                c = api.task(cid)
+            except SpError:
+                continue
+            box = "x" if c.get("isDone") else " "
+            print(f"  [{box}] {c.get('title', '')}")
+    return 0
+
+
+def cmd_projects(api: Api, args) -> int:
+    items = api.projects()
+    if args.json:
+        emit_json(items)
+        return 0
+    for p in items:
+        print(f"{p['id']}\t{p.get('title', '')}")
+    return 0
+
+
+def cmd_tags(api: Api, args) -> int:
+    items = api.tags()
+    if args.json:
+        emit_json(items)
+        return 0
+    for t in items:
+        print(f"{t['id']}\t{t.get('title', '')}")
+    return 0
+
+
+def cmd_add(api: Api, args) -> int:
+    fields: dict = {"title": args.title}
+    if args.plain:
+        fields["isIgnoreShortSyntax"] = True
+    if args.project:
+        fields["projectId"] = args.project
+    if args.tag:
+        fields["tagIds"] = args.tag
+    if args.notes:
+        fields["notes"] = args.notes
+    if args.due:
+        fields["dueDay"] = args.due
+    if args.deadline:
+        fields["deadlineDay"] = args.deadline
+    if args.parent:
+        fields["parentId"] = args.parent
+    t = api.create(fields)
+    pmap = name_map(api.projects())
+    print(fmt_task(t, pmap))
+    return 0
+
+
+def cmd_edit(api: Api, args) -> int:
+    fields: dict = {}
+    if args.title is not None:
+        if not args.title.strip():
+            raise SpError("title cannot be empty", 1)
+        fields["title"] = args.title
+    if args.notes is not None:
+        fields["notes"] = args.notes
+    if args.project:
+        fields["projectId"] = args.project
+    if args.due is not None or args.clear_due:
+        fields["dueDay"] = None if args.clear_due else args.due
+    cur = api.task(args.id)
+    tag_ids = list(cur.get("tagIds") or [])
+    changed_tags = False
+    for add_id in args.add_tag or []:
+        if add_id not in tag_ids:
+            tag_ids.append(add_id)
+            changed_tags = True
+    for rem_id in args.remove_tag or []:
+        if rem_id in tag_ids:
+            tag_ids.remove(rem_id)
+            changed_tags = True
+    if changed_tags:
+        fields["tagIds"] = tag_ids
+    if args.deadline is not None:
+        fields["deadlineDay"] = args.deadline
+    if not fields:
+        raise SpError("nothing to change", 1)
+    t = api.patch(args.id, fields)
+    pmap = name_map(api.projects())
+    print(fmt_task(t, pmap))
+    return 0
+
+
+def cmd_done(api: Api, args, value: bool) -> int:
+    t = api.patch(args.id, {"isDone": value})
+    pmap = name_map(api.projects())
+    print(fmt_task(t, pmap))
+    return 0
+
+
+def cmd_toggle(api: Api, args) -> int:
+    cur = api.task(args.id)
+    t = api.patch(args.id, {"isDone": not cur.get("isDone")})
+    pmap = name_map(api.projects())
+    print(fmt_task(t, pmap))
+    return 0
+
+
+def cmd_archive(api: Api, args) -> int:
+    api.archive(args.id)
+    return 0
+
+
+def cmd_restore(api: Api, args) -> int:
+    t = api.restore(args.id)
+    pmap = name_map(api.projects())
+    if isinstance(t, dict) and t.get("id"):
+        print(fmt_task(t, pmap))
+    return 0
+
+
+def cmd_delete(api: Api, args) -> int:
+    api.delete(args.id)
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="sp", description="Super Productivity CLI (local REST API)")
+    p.add_argument("--url", help="API base URL (default http://127.0.0.1:3876)")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("list", help="list tasks")
+    g = s.add_mutually_exclusive_group()
+    g.add_argument("--today", action="store_true")
+    g.add_argument("--inbox", action="store_true")
+    g.add_argument("--done", action="store_true")
+    g.add_argument("--archived", action="store_true")
+    s.add_argument("--project")
+    s.add_argument("--tag")
+    s.add_argument("--query")
+    s.add_argument("--include-subtasks", action="store_true")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=cmd_list)
+
+    s = sub.add_parser("show", help="show a task")
+    s.add_argument("id")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=cmd_show)
+
+    s = sub.add_parser("projects", help="list projects")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=cmd_projects)
+
+    s = sub.add_parser("tags", help="list tags")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=cmd_tags)
+
+    s = sub.add_parser("add", help="create a task")
+    s.add_argument("title")
+    s.add_argument("--project")
+    s.add_argument("--tag", action="append")
+    s.add_argument("--notes")
+    s.add_argument("--due")
+    s.add_argument("--deadline")
+    s.add_argument("--parent")
+    s.add_argument("--plain", action="store_true")
+    s.set_defaults(func=cmd_add)
+
+    s = sub.add_parser("edit", help="edit a task")
+    s.add_argument("id")
+    s.add_argument("--title")
+    s.add_argument("--notes")
+    s.add_argument("--project")
+    s.add_argument("--add-tag", action="append")
+    s.add_argument("--remove-tag", action="append")
+    s.add_argument("--due")
+    s.add_argument("--clear-due", action="store_true")
+    s.add_argument("--deadline")
+    s.set_defaults(func=cmd_edit)
+
+    s = sub.add_parser("done", help="mark done")
+    s.add_argument("id")
+    s.set_defaults(func=lambda a, x: cmd_done(a, x, True))
+
+    s = sub.add_parser("undone", help="mark not done")
+    s.add_argument("id")
+    s.set_defaults(func=lambda a, x: cmd_done(a, x, False))
+
+    s = sub.add_parser("toggle", help="flip done state")
+    s.add_argument("id")
+    s.set_defaults(func=cmd_toggle)
+
+    s = sub.add_parser("archive", help="archive a task")
+    s.add_argument("id")
+    s.set_defaults(func=cmd_archive)
+
+    s = sub.add_parser("restore", help="restore archived task")
+    s.add_argument("id")
+    s.set_defaults(func=cmd_restore)
+
+    s = sub.add_parser("delete", help="delete a task forever")
+    s.add_argument("id")
+    s.set_defaults(func=cmd_delete)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        api = Api(args.url) if getattr(args, "url", None) else Api()
+        return args.func(api, args)
+    except SpError as exc:
+        print(f"sp: {exc.msg}", file=sys.stderr)
+        return exc.code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

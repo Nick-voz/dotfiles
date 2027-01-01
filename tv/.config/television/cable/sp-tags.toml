@@ -1,0 +1,17 @@
+[metadata]
+name = "sp-tags"
+description = "Super Productivity tags; Enter prints the tag id"
+requirements = ["sp"]
+
+[source]
+command = "$HOME/.local/bin/sp tags"
+display = "{split:\\t:1}"
+output = "{split:\\t:0}"
+no_sort = true
+frecency = false
+
+[ui.preview_panel]
+hidden = true
+
+[ui.status_bar]
+hidden = true
