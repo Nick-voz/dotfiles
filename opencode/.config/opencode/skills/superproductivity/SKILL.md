@@ -46,6 +46,9 @@ sp archive ID | sp restore ID | sp delete ID
 - `--today` asks the server for `tagId=TODAY`; `--inbox` for
   `projectId=INBOX_PROJECT`; `--done` is tasks completed today;
   `--archived` reads the archive.
+- `TODAY` is a virtual tag computed by the app from the due day: to plan
+  a task for today use `--due $(date +%F)` (or `--due YYYY-MM-DD`), not
+  `--tag TODAY` — the app drops TODAY from `tagIds` on add/edit.
 - Subtasks are hidden from plain `list`; use `--include-subtasks`, and
   create one with `sp add "…" --parent <parent-id>` (an existing task
   cannot be reparented through the API — delete and recreate instead).
