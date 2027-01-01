@@ -61,10 +61,10 @@ shell = "bash"
 mode = "fork"
 
 [actions.copy]
-description = "Copy task (with id) to clipboard"
+description = "Copy task (with id) to clipboard and exit"
 command = "\"$HOME/.config/television/scripts/sp-copy.sh\" '{split:\\t:0}'"
 shell = "bash"
-mode = "fork"
+mode = "execute"
 
 [actions.cycle-source]
 description = "Cycle source: Inbox -> Today -> All -> Done"

@@ -139,7 +139,8 @@ actions ignore it.
   scheme is registered to the snap desktop entry), space = toggle done,
   ctrl-n = add, ctrl-e = edit, ctrl-d = archive, ctrl-s = cycle source,
   ctrl-y = copy the task text (an `id: …` line plus `sp show`, via
-  `clipcatctl insert`) for pasting to the agent.
+  `clipcatctl insert`) for pasting to the agent; it is `execute`, so the
+  channel exits and the menu window closes right after the copy.
   `space` and `ctrl-d` are `[actions:…, reload_source]` with `fork` like
   the clipboard remove; `enter` is `execute`: the script opens the URL
   AND switches to the app window via `awesome-client` (`jump_to` +
