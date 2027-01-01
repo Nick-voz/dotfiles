@@ -73,9 +73,11 @@ into a symlink into the repo — same trap as `systemd/AGENTS.md`).
 - `rsudo HOST COMMAND...`: `ssh -T HOST` + `sudo -S`; password comes from
   Vaultwarden automation profile (`ssh/<host>` in org `homelab` /
   collection `ssh-sudo`). Hosts with entries: `foundry`, `foundry-nik`,
-  `nextcloud`; `router`/`proxmox` are root over key, no sudo.
+  `nextcloud`, `misc`; `router`/`proxmox` are root over key, no sudo.
   For opencode: sudo on servers goes through `rsudo`, never raw
-  `ssh HOST sudo`.
+  `ssh HOST sudo`. On `misc` (cloud-init VPS) the generated
+  `/etc/sudoers.d/90-cloud-init-users` `NOPASSWD:ALL` rule was removed
+  2027-01-01; sudo there is password-only via `rsudo`.
   - Session missing/expired (`rsudo` says locked): run
     `bw-automation-unlock`; askpass asks for the automation master
     password, key goes to `$XDG_RUNTIME_DIR/bw-automation-session`.
