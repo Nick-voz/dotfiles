@@ -67,19 +67,16 @@ Final Mac state:
 - Gotcha: a `.sync_*.db` journal that once tracked `.obsidian` can
   resurrect empty `.obsidian/` collections on the server; reset the
   local journal after excluding if the server had config entries.
-- Canon de-conflicted: old Mac settings kept OUTSIDE the sync tree at
-  `~/obsidian-pre-canon-2026-11-10/`; vault `.obsidian` dirs hold only
-  `link.sh` symlinks + per-vault real files (workspace, bookmarks...).
+- Canon de-conflicted: old Mac settings were kept outside the sync tree
+  during burn-in; vault `.obsidian` dirs hold only `link.sh` symlinks +
+  per-vault real files (workspace, bookmarks...).
 - Server config pollution (`.obsidian` uploaded from old Mac setup) was
-  purged via WebDAV; rollback source of truth remains Linux
-  `~/obsidian-backup-2026-11-10/`.
+  purged via WebDAV.
 
-Pending human calls (ask, never autonomous): after ~a week of burn-in,
-delete Linux `~/obsidian-backup-2026-11-10/`, Mac
-`~/obsidian-pre-canon-2026-11-10/`, and `vault-split-plan.md` in the
-main vault root. Visual smoke (dataview renders, wikilinks, one
-`attachments/` image) was verified as far as headless checks allow —
-screenshots blocked by screen-recording permission; confirm in the app.
+Burn-in complete 2027-01-01: visual smoke (dataview renders, wikilinks,
+one `attachments/` image) passed in the app. `vault-split-plan.md` and
+the Linux `~/obsidian-backup-2026-11-10/` backup are gone; remove the
+Mac `~/obsidian-pre-canon-2026-11-10/` backup on the Mac when reachable.
 
 Rules: never move files between vault folders or rename skeleton dirs
 (relative links + settings depend on them); never share mutable
