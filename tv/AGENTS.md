@@ -137,7 +137,9 @@ actions ignore it.
   every action script (`id` is one of `empty`/`error`).
 - Keys: enter = open in the app (`superproductivity://open-task?id=…`,
   scheme is registered to the snap desktop entry), space = toggle done,
-  ctrl-n = add, ctrl-e = edit, ctrl-d = archive, ctrl-s = cycle source.
+  ctrl-n = add, ctrl-e = edit, ctrl-d = archive, ctrl-s = cycle source,
+  ctrl-y = copy the task text (an `id: …` line plus `sp show`, via
+  `clipcatctl insert`) for pasting to the agent.
   `space` and `ctrl-d` are `[actions:…, reload_source]` with `fork` like
   the clipboard remove; `enter` is `execute`: the script opens the URL
   AND switches to the app window via `awesome-client` (`jump_to` +

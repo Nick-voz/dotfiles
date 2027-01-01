@@ -28,6 +28,7 @@ ctrl-n = "actions:add"
 ctrl-e = "actions:edit"
 ctrl-d = ["actions:archive", "reload_source"]
 ctrl-s = "actions:cycle-source"
+ctrl-y = "actions:copy"
 
 [actions.open]
 description = "Open in Super Productivity"
@@ -56,6 +57,12 @@ mode = "execute"
 [actions.archive]
 description = "Archive task"
 command = "\"$HOME/.config/television/scripts/sp-archive.sh\" '{split:\\t:0}'"
+shell = "bash"
+mode = "fork"
+
+[actions.copy]
+description = "Copy task (with id) to clipboard"
+command = "\"$HOME/.config/television/scripts/sp-copy.sh\" '{split:\\t:0}'"
 shell = "bash"
 mode = "fork"
 
