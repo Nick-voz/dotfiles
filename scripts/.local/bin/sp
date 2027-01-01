@@ -216,7 +216,6 @@ def cmd_show(api: Api, args) -> int:
     pmap = name_map(api.projects())
     tmap = name_map(api.tags())
     print(t.get("title", ""))
-    print(f"  id: {t.get('id')}")
     print(f"  project: {pmap.get(t.get('projectId'), t.get('projectId') or '—')}")
     if t.get("tagIds"):
         print("  tags: " + ", ".join(tmap.get(x, x) for x in t["tagIds"]))
