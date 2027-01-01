@@ -16,7 +16,7 @@ shell = "bash"
 
 [ui]
 layout = "landscape"
-preview_panel = { size = 45 }
+preview_panel = { size = 45, word_wrap = true }
 
 [ui.status_bar]
 hidden = true
