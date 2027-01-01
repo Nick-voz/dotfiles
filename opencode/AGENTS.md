@@ -66,8 +66,6 @@
   (with cited source) for version-dependent facts; other research stays
   optional at the agent's discretion.
   Global `AGENTS.md` tells Plan mode to load it explicitly.
-  Experimental while the built-in `plan` prompt stays untouched (its base
-  prompt still pushes terse replies).
 - `skills/superproductivity/` — local skill teaching the agent to manage
   tasks through the `sp` CLI (package `scripts`, Local REST API of the
   Super Productivity desktop app): commands, dates, subtasks, limits
