@@ -9,6 +9,13 @@
   (`opencode-go/deepseek-v4-pro`), read-only.
 - Throwaway lookups: `explore` subagent on the weak model
   (`opencode-go/muse-ember-1.1`).
+- Images: `vision` subagent on `opencode-go/gemini-4-argon`; it reads
+  image paths and returns a text report (OCR, layout, visual details).
+
+## Plan mode
+
+- In Plan mode, load the `plan-dialogue` skill before the first reply and
+  follow it for the whole planning conversation.
 
 ## Subagent delegation
 
@@ -21,6 +28,8 @@
   across `general` children. Skip planning for small obvious edits.
 - Cheap read-only digging (where is X, what files match Y) goes to
   `explore`, not to your own main-model context.
+- Images: when the current model cannot see them, use the `vision`
+  subagent with the absolute image path(s) and a specific question.
 - Delegate only what does not depend on your current context. A child
   starts empty: its prompt must be self-contained — goal, exact paths,
   relevant conventions, expected output shape.

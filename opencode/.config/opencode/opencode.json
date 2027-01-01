@@ -8,6 +8,17 @@
     "explore": {
       "model": "opencode-go/muse-ember-1.1"
     },
+    "vision": {
+      "description": "Reads images and returns a text report: OCR, layout, visual description, and answers to specific questions. Use when the current model cannot see images.",
+      "mode": "subagent",
+      "model": "opencode-go/gemini-4-argon",
+      "system": "You read images for other agents. The caller gives you one or more image paths and a specific question. Use the read tool to open each image.\n\nReturn a compact report with:\n1. Verbatim transcription of all visible text (OCR), preserving structure where it matters.\n2. A factual description of the visual content: layout, UI elements, diagram nodes/edges/labels, colors, states, icons.\n3. A direct answer to the caller's question.\n4. Anything unclear, cropped, blurry, or unreadable.\n\nReport only what you can see. Do not guess or invent details. Do not edit files or run shell commands. If an image cannot be opened, say so and name the path.",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" }
+      ]
+    },
     "planner": {
       "description": "Plans complex or ambiguous work on a strong model. Read-only: produces a step-by-step plan, never edits.",
       "mode": "subagent",
