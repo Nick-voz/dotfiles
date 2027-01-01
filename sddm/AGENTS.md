@@ -13,7 +13,9 @@ with `sddm/install.sh` instead of `stow`. `.stow-local-ignore` makes
   top of upstream (scale 1.5, etc.). `theme/metadata.desktop` selects it
   via `ConfigFile=configs/catppuccin-mocha.conf`.
 - `silent-login-empty-password.patch` — local fix, explained below.
-- `install.sh` — copies `theme/` to `/usr/share/sddm/themes/silent/`.
+- `install.sh` — copies `theme/` to `/usr/share/sddm/themes/silent/`
+  and `theme/fonts/{redhat,redhat-vf}` to `/usr/share/fonts/`, then
+  refreshes the font cache.
 
 ## Deploy
 
@@ -58,11 +60,10 @@ upstream release.
    with `diff -u` against the upstream `components/LoginScreen.qml`.
 6. Run `./test.sh` and check Enter with empty password.
 
-Deviation from the theme's own `install.sh`: it also copies bundled RedHat
-fonts to `/usr/share/fonts/`, but those are currently not installed and
-the greeter renders with the Noto Sans fallback. This package keeps that
-look; copy `theme/fonts/{redhat,redhat-vf}` manually if the RedHat font
-is wanted.
+RedHat fonts are required for the intended look: the configs request
+`font-family = "RedHatDisplay"`, and without the bundled fonts the greeter
+falls back to Noto Sans. `install.sh` installs them like upstream; check
+with `fc-match RedHatDisplay`.
 
 Background videos `ken.mp4`, `rei.mp4`, `silvia.mp4` are omitted.
 `configs/{ken,rei,silvia}.conf` are kept for reference but rely on
