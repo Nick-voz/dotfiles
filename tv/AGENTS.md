@@ -139,7 +139,11 @@ actions ignore it.
   scheme is registered to the snap desktop entry), space = toggle done,
   ctrl-n = add, ctrl-e = edit, ctrl-d = archive, ctrl-s = cycle source.
   `space` and `ctrl-d` are `[actions:…, reload_source]` with `fork` like
-  the clipboard remove; `enter` is `fork` (no data change).
+  the clipboard remove; `enter` is `execute`: the script opens the URL
+  AND switches to the app window via `awesome-client` (`jump_to` +
+  `request::activate`) — the URL alone does not change the visible tag,
+  so the app just took focus in the background; tv then exits with the
+  action and the menu window stays hidden (tag switch hides it anyway).
 - Add (`ctrl-n`) and edit (`ctrl-e`) run in the **input window**
   (`menu --class input --send`): `sp-add.sh` prompts one title
   (`read -e`) and adds to Inbox (`sp add --plain --project

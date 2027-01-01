@@ -33,7 +33,7 @@ ctrl-s = "actions:cycle-source"
 description = "Open in Super Productivity"
 command = "\"$HOME/.config/television/scripts/sp-open.sh\" '{split:\\t:0}'"
 shell = "bash"
-mode = "fork"
+mode = "execute"
 
 [actions.toggle]
 description = "Toggle done"
